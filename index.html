@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตีสอง · The Loop Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:ital,wght@0,500;0,700;1,500&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mali:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เงียบ ใกล้ตัว ตอนตีสอง พูดกับคนที่นอนไม่หลับ ไม่ตัดสิน ไม่ขายของ
+   IDEA: สมุดบันทึกใต้โคมไฟ + กล้องที่ซูมจากเมือง > ห้อง > สมอง แล้วซูมกลับ
+   PICTURE: เมืองกลางคืนที่มีหน้าต่าง 6 บาน, ห้องที่มีคนนั่งกับความคิด, ห้องเครื่องในหัวที่มีลูปหมุน
+   COLOUR and TYPE: กลางคืน + กระดาษ + ส้มลูป (สิ่งที่วน) + เขียวทางออก (สิ่งที่พาออก) · Trirong / IBM Plex Sans Thai / Mali
+   LAYOUT: มือถือ = ภาพบน สมุดล่าง · คอม = ภาพซ้าย สมุดขวา · แตะเพื่อเดินเรื่อง */
+
+/* ===== EDITABLE TEMPLATE: สี + ฟอนต์ (2 AM Notebook) ===== */
+:root{
+  --paper:#F1EADB; --paper2:#FBF7EE; --ink:#1C1F24; --night:#12161C; --night2:#1B2129;
+  --loop:#E8643A; --exit:#2F8C78; --lamp:#F4C86A; --pencil:#8A8F98; --pencil-d:#5E636B;
+  --display:'Trirong','Noto Serif Thai',Thonburi,serif;
+  --body:'IBM Plex Sans Thai','Noto Sans Thai','Leelawadee UI',Thonburi,sans-serif;
+  --hand:'Mali','IBM Plex Sans Thai',Thonburi,sans-serif;
+  color-scheme:dark;
+}
+/* ========================================================== */
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--paper);font:16px/1.6 var(--body);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+
+#app{display:grid;height:100svh;grid-template-rows:52px 44svh minmax(0,1fr)}
+.hud{display:flex;align-items:center;gap:10px;padding:0 max(4vw,14px);background:var(--night);border-bottom:1px solid rgba(241,234,219,.08);z-index:5}
+.brand{font:700 22px/1 var(--display);letter-spacing:.01em;margin-right:auto;display:flex;align-items:baseline;gap:8px}
+.brand small{font:500 13px var(--body);color:var(--pencil)}
+.hbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(241,234,219,.25);background:transparent;font-size:14px;white-space:nowrap}
+.hbtn:hover{background:rgba(241,234,219,.08)}
+.hbtn b{color:var(--lamp);font-weight:600}
+
+.stage{position:relative;overflow:hidden;background:var(--night)}
+.layer{position:absolute;inset:0;transition:transform .95s cubic-bezier(.7,0,.2,1),opacity .75s ease;will-change:transform,opacity;visibility:hidden;opacity:0}
+.layer.on{visibility:visible;opacity:1}
+.layer svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#L-dark{background:#0b0e12;display:flex;align-items:center;justify-content:center;padding:6vw}
+#hook{max-width:760px;text-align:center}
+#hook .ln{display:block;font:500 clamp(22px,3.6vw,40px)/1.35 var(--display);opacity:0;translate:0 10px;transition:opacity .8s,translate .8s;margin:.25em 0;text-wrap:balance}
+#hook .ln.show{opacity:1;translate:0 0}
+#hook .ln:last-child{color:var(--lamp);font-style:italic}
+
+.panel{background:var(--paper);color:var(--ink);overflow-y:auto;padding:22px max(5vw,18px) 34px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(28,31,36,.06) 31px 32px);
+  box-shadow:inset 0 10px 18px -12px rgba(0,0,0,.45)}
+.panel>.wrap{max-width:560px;margin:0 auto;opacity:0;translate:0 12px;transition:opacity .45s,translate .45s}
+.panel>.wrap.in{opacity:1;translate:0 0}
+.kick{font:600 14px var(--body);color:var(--pencil-d);margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kick .dot{width:8px;height:8px;border-radius:50%;background:var(--loop)}
+h1,h2{font-family:var(--display);font-weight:700;line-height:1.08;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(25px,3.2vw,32px)}
+p{margin:0 0 12px}
+.lead{font-size:17px}
+.hand{font-family:var(--hand);font-weight:500}
+.small{font-size:13px;color:var(--pencil-d);line-height:1.55}
+.opts{display:grid;gap:10px;margin:14px 0 6px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:13px 16px;border:1.5px solid rgba(28,31,36,.75);border-radius:6px;background:rgba(251,247,238,.6);font-size:16px;line-height:1.5;transition:background .2s,transform .2s}
+.opt:hover{background:var(--paper2);transform:translateX(3px)}
+.opt .tag{flex:none;font:600 12px var(--body);padding:2px 8px;border-radius:99px;background:rgba(28,31,36,.08);color:var(--pencil-d);margin-top:2px}
+.opt[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border:0;border-radius:6px;background:var(--ink);color:var(--paper);font-weight:600;font-size:16px;margin-top:8px}
+.go:hover{background:#000}
+.go[disabled]{opacity:.35;cursor:not-allowed}
+.go.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* home list */
+.trips{display:grid;gap:8px;margin:16px 0}
+.trip{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 14px;border:1.5px solid rgba(28,31,36,.7);border-radius:6px;background:rgba(251,247,238,.55);min-height:56px}
+.trip:hover:not([disabled]){background:var(--paper2)}
+.trip[disabled]{border-style:dashed;opacity:.6;cursor:not-allowed}
+.trip .lamp{width:28px;height:28px;border-radius:5px;background:var(--lamp);box-shadow:0 0 14px rgba(244,200,106,.8)}
+.trip.done .lamp{background:var(--exit);box-shadow:0 0 12px rgba(47,140,120,.6)}
+.trip[disabled] .lamp{background:#3a4049;box-shadow:none}
+.trip b{display:block;font:700 18px/1.25 var(--display)}
+.trip span{font-size:13px;color:var(--pencil-d)}
+.trip em{font-style:normal;font-size:13px;font-weight:600;white-space:nowrap;color:var(--pencil-d)}
+.trip.done em{color:var(--exit)}
+.meter{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:8px 0 4px}
+.meter i{height:8px;border-radius:3px;background:rgba(28,31,36,.13)}
+.meter i.on{background:var(--exit)}
+
+/* chain */
+.chain{list-style:none;padding:0;margin:14px 0;display:grid;gap:0}
+.chain li{position:relative;padding:8px 0 8px 30px;opacity:0;translate:-8px 0;transition:opacity .5s,translate .5s}
+.chain li.show{opacity:1;translate:0 0}
+.chain li::before{content:"";position:absolute;left:7px;top:15px;width:12px;height:12px;border-radius:50%;border:2px solid var(--loop);background:var(--paper)}
+.chain li:not(:last-child)::after{content:"";position:absolute;left:12px;top:30px;bottom:-14px;width:2px;background:rgba(232,100,58,.4)}
+.chain li:last-child::before{background:var(--loop)}
+.quote{border-left:3px solid var(--loop);padding:4px 0 4px 14px;margin:10px 0 14px;font-family:var(--hand);font-size:17px}
+.note{background:rgba(28,31,36,.05);border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.55;color:#3b4047;margin:10px 0}
+
+/* games */
+.box{position:relative;border:1.5px dashed rgba(28,31,36,.45);border-radius:8px;background:rgba(251,247,238,.7);margin:12px 0;overflow:hidden}
+.bear{height:230px}
+.chip{position:absolute;padding:6px 12px;border-radius:99px;background:var(--night);color:var(--paper);font:600 15px var(--hand);border:0;white-space:nowrap;animation:pop .25s ease-out;min-height:40px}
+.chip.drift{background:#4b525c;animation:drift 4.2s linear forwards;pointer-events:none}
+@keyframes pop{from{scale:.4;opacity:0}to{scale:1;opacity:1}}
+@keyframes drift{from{opacity:.9;translate:0 0}to{opacity:0;translate:0 -70px}}
+.bstat{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--pencil-d);background:var(--paper2);padding:2px 8px;border-radius:4px}
+.tbar{height:6px;background:rgba(28,31,36,.1);border-radius:3px;overflow:hidden;margin:6px 0}
+.tbar i{display:block;height:100%;width:0;background:var(--loop);transition:width .2s linear}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.cmp div{border:1.5px solid rgba(28,31,36,.3);border-radius:6px;padding:10px 12px;background:var(--paper2)}
+.cmp b{display:block;font:700 34px/1 var(--display)}
+.cmp div:first-child b{color:var(--loop)}
+.cmp div:last-child b{color:var(--exit)}
+
+.sort{display:grid;gap:10px;margin:12px 0}
+.scard{border:1.5px solid rgba(28,31,36,.5);border-radius:6px;padding:10px 12px;background:var(--paper2)}
+.scard p{margin:0 0 8px;font-family:var(--hand);font-size:16px}
+.bins{display:flex;gap:6px;flex-wrap:wrap}
+.bin{min-height:40px;padding:0 12px;border-radius:99px;border:1.5px solid rgba(28,31,36,.4);background:transparent;font-size:14px}
+.bin[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.scard.ok{border-color:var(--exit);box-shadow:inset 4px 0 0 var(--exit)}
+.scard.no{border-color:var(--loop);box-shadow:inset 4px 0 0 var(--loop)}
+.verdict{font-size:13px;margin-top:6px;font-weight:600}
+.scard.ok .verdict{color:var(--exit)}.scard.no .verdict{color:#b3441f}
+.shift{display:grid;gap:6px;margin:12px 0;padding:12px 14px;border-radius:8px;background:var(--night);color:var(--paper)}
+.shift s{color:var(--pencil);text-decoration-color:var(--loop);text-decoration-thickness:2px}
+.shift b{font:600 18px/1.4 var(--hand);color:var(--lamp)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.pick{min-height:42px;padding:0 14px;border-radius:99px;border:1.5px solid rgba(28,31,36,.4);background:transparent;font-size:15px}
+.pick[aria-pressed=true]{background:var(--exit);border-color:var(--exit);color:#fff}
+.step{border-top:1px solid rgba(28,31,36,.15);padding-top:10px;margin-top:6px}
+.step.lock{opacity:.4;pointer-events:none}
+.ghostfig{height:150px}
+.ghostfig svg{width:100%;height:100%}
+
+.toggles{display:grid;gap:8px;margin:10px 0}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;padding:0 14px;border-radius:6px;border:1.5px solid rgba(28,31,36,.5);background:var(--paper2);font-size:15px;text-align:left}
+.tog i{font-style:normal;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--loop);color:#fff;white-space:nowrap}
+.tog[aria-pressed=false]{opacity:.55}
+.tog[aria-pressed=false] i{background:#9aa0a8}
+.desk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:10px;border-radius:8px;background:var(--night)}
+.desk i{height:38px;border-radius:4px;border:1.5px solid rgba(241,234,219,.25);transition:background .25s}
+.desk i.on{background:var(--loop);border-color:var(--loop)}
+.deskmsg{font-weight:600;margin:8px 0;min-height:1.6em}
+
+.doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.door{border-radius:8px;padding:12px 14px;color:var(--paper);background:var(--night2)}
+.door h3{font:700 18px/1.25 var(--display);margin:0 0 6px}
+.door ul{margin:0;padding-left:18px;font-size:14px}
+.door.lo{border-top:5px solid var(--exit)}.door.hi{border-top:5px solid var(--loop)}
+.reset{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.reset li{border:1.5px solid rgba(28,31,36,.35);border-radius:6px;padding:10px 12px;background:var(--paper2)}
+.reset li.lock{opacity:.4}
+.reset li.did{border-color:var(--exit)}
+.reset b{font:700 16px var(--body)}
+input.txt{width:100%;font:16px var(--hand);padding:12px 14px;border:1.5px solid rgba(28,31,36,.5);border-radius:6px;background:var(--paper2);color:var(--ink);margin:6px 0 4px}
+
+/* card */
+.use{background:rgba(47,140,120,.1);border-left:3px solid var(--exit);border-radius:4px;padding:10px 12px;margin:10px 0;font-size:15px}
+.use b{display:block;color:var(--exit);font-size:13px}
+.log{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;font-size:14px}
+.log li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}
+.log span{font-size:12px;font-weight:600;color:var(--pencil-d);padding-top:2px}
+.checkin{border:1.5px solid var(--exit);border-radius:8px;padding:14px;background:var(--paper2);margin-bottom:18px}
+.usedmark{font-size:12px;font-weight:600;color:#fff;background:var(--exit);border-radius:99px;padding:2px 8px;white-space:nowrap}
+.card{background:var(--paper2);border:1.5px solid var(--ink);border-radius:10px;padding:20px 18px;box-shadow:6px 6px 0 rgba(28,31,36,.85);margin:10px 0 18px;position:relative}
+.card .key{font:700 clamp(36px,6vw,48px)/1 var(--display);color:var(--exit);margin:4px 0 2px}
+.card .keyth{font:600 17px var(--body);margin-bottom:10px}
+.card .me{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(232,100,58,.14);color:#a8401c;margin-bottom:8px}
+
+/* notebook sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(8,10,13,.72);display:flex;justify-content:flex-end}
+.sheet .pg{width:min(560px,100%);height:100%;overflow-y:auto;background:var(--paper);color:var(--ink);padding:22px max(5vw,18px) 40px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(28,31,36,.06) 31px 32px);animation:slidein .4s ease-out}
+@keyframes slidein{from{translate:40px 0;opacity:0}to{translate:0 0;opacity:1}}
+.sheet .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.x{min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;font-size:20px;line-height:1}
+.lessons{display:grid;gap:10px;margin:14px 0}
+.lesson{border:1.5px solid rgba(28,31,36,.5);border-radius:8px;padding:12px 14px;background:var(--paper2)}
+.lesson.empty{border-style:dashed;background:transparent;color:var(--pencil-d)}
+.lesson b{font:700 20px var(--display);color:var(--exit)}
+.bars{display:grid;gap:8px;margin:10px 0}
+.bars div{display:grid;grid-template-columns:84px minmax(0,1fr) 22px;gap:10px;align-items:center;font-size:14px}
+.bars span{height:12px;border-radius:6px;background:rgba(28,31,36,.1);overflow:hidden}
+.bars span i{display:block;height:100%;background:var(--loop);border-radius:6px}
+.bmap{height:190px;margin:6px 0}
+.bmap svg{width:100%;height:100%}
+
+.grain{position:fixed;inset:0;pointer-events:none;z-index:30;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* svg bits */
+.win{cursor:pointer}
+.win .glass{transition:fill .4s}
+.win.avail .glow{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.35}}
+.win:hover .glass,.win:focus-visible .glass{fill:#ffe1a0}
+.bell.shake{animation:shake .35s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes shake{25%{rotate:-9deg}75%{rotate:9deg}}
+
+@media (min-width:900px){
+  #app{grid-template-columns:minmax(0,1fr) 470px;grid-template-rows:56px minmax(0,1fr)}
+  .hud{grid-column:1/-1}
+  .stage{grid-column:1;grid-row:2}
+  .panel{grid-column:2;grid-row:2;box-shadow:inset 12px 0 18px -14px rgba(0,0,0,.5)}
+}
+@media (max-width:600px){
+  #app{grid-template-rows:52px 40svh minmax(0,1fr)}
+  .brand small{display:none}
+  .doors{grid-template-columns:1fr}
+  .bear{height:200px}
+}
+@media (prefers-reduced-motion:reduce){
+  .layer,.panel>.wrap,#hook .ln,.chain li{transition:none!important}
+  .win.avail .glow,.bell.shake,.chip,.sheet .pg{animation:none!important}
+  .chip.drift{opacity:.6}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="brand">ตีสอง <small>The Loop Room</small></div>
+    <button class="hbtn" id="homeBtn" hidden>กลับเมือง</button>
+    <button class="hbtn" id="bookBtn">สมุด <b id="bookN">0/6</b></button>
+  </header>
+  <div class="stage" id="stage">
+    <div class="layer on" id="L-city"><svg id="city" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" aria-label="เมืองตอนตีสอง มีหน้าต่าง 6 บานให้เลือก"></svg></div>
+    <div class="layer" id="L-dark"><div id="hook" aria-live="polite"></div></div>
+    <div class="layer" id="L-room"><svg id="room" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
+    <div class="layer" id="L-brain"><svg id="brain" viewBox="0 0 900 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"><div class="wrap in">
+    <h1>ตีสอง</h1>
+    <p class="lead">หกคืน หกห้อง ในแต่ละคืนคุณจะเข้าไปในเหตุการณ์หนึ่ง ซูมเข้าไปดูว่าสมองกำลังวนแบบไหน แล้วเก็บบทเรียนกลับมา 1 เรื่อง</p>
+    <p class="small">หน้านี้ต้องเปิด JavaScript เพื่อเล่น</p>
+  </div></section>
+</div>
+<div class="sheet" id="book" hidden><div class="pg" id="bookPg"></div></div>
+<div class="grain" aria-hidden="true"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='loopRoom.v1';
+let S={done:{},tried:{},used:{},last:null};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);S.done=o.done||{};S.tried=o.tried||{};S.used=o.used||{};S.last=o.last||null}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const STY={
+  press:{n:'นักกด',v:'กดความคิดไว้',d:'รับมือด้วยการกดความคิดไว้ ได้ผลบ้างในบางเวลา แต่มักต้องจ่ายคืนตอนเผลอ ลองเปลี่ยนจากสู้กับความคิด เป็นรู้ทันแล้วปล่อยผ่าน'},
+  probe:{n:'นักสืบ',v:'สืบหาคำตอบต่อ',d:'สมองชอบหาคำตอบและขยันคิด จุดเสี่ยงคือคิดต่อจากข้อมูลเดิม ก่อนคิดรอบใหม่ ให้ถามว่ารอบนี้จะได้อะไรใหม่'},
+  flee:{n:'นักหนี',v:'หนีไปหาสิ่งอื่น',d:'เบนความสนใจไปหาสิ่งอื่น ช่วยพักได้ แต่ถ้าสิ่งนั้นเป็นสิ่งเร้าใหม่ โต๊ะความจำจะยิ่งเต็ม ลองพักแบบลดสิ่งเร้าแทน'},
+  notice:{n:'ผู้สังเกต',v:'สังเกตให้ทัน',d:'รู้ตัวเร็วว่ากำลังวน นี่คือขั้นแรกของการออกจากลูป ต่อด้วยการแยก Fact กับ Assumption แล้วเลือก Next Action'}
+};
+
+const R=[
+{id:'stop',name:'อย่าคิดถึงมัน',win:'อย่าคิด',loop:'Suppression',loopTh:'ลูปห้ามคิด',focus:'loop',time:'01:40',use:'ครั้งหน้าที่บอกตัวเองว่า “ห้ามคิด” ให้เปลี่ยนเป็น “เห็นแล้ว ปล่อยผ่าน” แล้วจดเรื่องนั้นไว้ 1 บรรทัด',key:'STOP',keyTh:'หยุดพยายามคุมทุกความคิด',unlock:0,prop:'laptop',bub:'สไลด์หน้า 7…',
+ hook:['ตีหนึ่งสี่สิบ','พรุ่งนี้เก้าโมงมีพรีเซนต์งานใหญ่','คุณบอกตัวเองว่า อย่าคิดถึงมัน','แต่ยิ่งบอก…'],
+ scene:'คุณนอนลืมตาอยู่บนเตียง สไลด์หน้าที่ 7 ลอยกลับมาในหัวเป็นรอบที่สิบ',
+ opts:[
+  {s:'press',t:'บอกตัวเองแรงๆ ว่าห้ามคิด นอนได้แล้ว',b:'สมองต้องคอยเช็กว่ายังคิดอยู่ไหม แต่การเช็กต้องนึกถึงเรื่องงานก่อนถึงจะเช็กได้ ตัวเช็กจึงเรียกเรื่องนั้นกลับมาเอง ลูปหมุนเร็วขึ้น',v:.9},
+  {s:'probe',t:'ลุกไปเปิดคอม ไล่เช็กสไลด์อีกรอบ',b:'ได้ความมั่นใจแค่สั้นๆ เพราะสไลด์ไม่ได้เปลี่ยน ข้อมูลเดิมถูกหยิบมาดูซ้ำ สมองเลยจำไว้ว่าเรื่องนี้ยังไม่จบ',v:.75},
+  {s:'flee',t:'เปิดซีรีส์ ดูให้ลืมๆ ไป',b:'เรื่องงานถูกพักไว้ชั่วคราว แต่สิ่งเร้าใหม่ก็มาวางบนโต๊ะเพิ่ม พอปิดจอ เรื่องเดิมก็กลับมาพร้อมความเหนื่อย',v:.65},
+  {s:'notice',t:'รู้ตัวว่ากำลังคิดเรื่องงาน แล้วปล่อยให้มันผ่านไป',b:'คุณไม่ได้สู้กับความคิด แค่รู้ว่ามันมา เมื่อไม่มีตัวเช็กคอยเรียกมันกลับ ลูปจึงช้าลง',v:.35}],
+ chain:['เครียดเรื่องพรุ่งนี้','สั่งตัวเองว่าห้ามคิด','สมองคอยเช็กว่ายังคิดอยู่ไหม','ความคิดเด้งกลับบ่อยขึ้น'],
+ game:'bear',
+ c2q:'เหลือเวลาก่อนนอนอีกนิด คุณจะลองแบบไหน',
+ c2:[{t:'จดสิ่งที่ค้างในหัวลงกระดาษ 3 บรรทัด แล้ววางไว้ข้างเตียง',o:'ความคิดมีที่อยู่แล้ว ไม่ต้องถือไว้ในหัว ห้องเงียบลง',c:2},
+     {t:'ปล่อยให้คิดได้ แต่ไม่ต้องตามไปแก้ตอนนี้',o:'ความคิดยังผ่านมา แต่ไม่ได้ลากคุณไปด้วย',c:2},
+     {t:'ลุกไปซ้อมพูดอีกรอบ จนกว่าจะรู้สึกมั่นใจ',o:'ซ้อมเพิ่มช่วยได้ถ้ายังไม่เคยซ้อม แต่ถ้าซ้อมมาแล้ว ความมั่นใจที่ตามหาคือการคิดซ้ำจากข้อมูลเดิม ลูปยังหมุน',c:0}],
+ line:'ยิ่งพยายามบังคับไม่ให้คิด สมองยิ่งต้องเฝ้าเรื่องนั้นไว้ ลองเปลี่ยนจากการสู้ เป็นการรู้ทันแล้วปล่อยผ่าน',
+ shift:['ทำยังไงให้หยุดคิด?','ฉันเห็นความคิดนี้ แล้วปล่อยให้มันผ่านไปได้ไหม?'],
+ ev:'หลักฐาน: งาน meta-analysis พบผล rebound ระดับเล็กถึงปานกลางหลังการกดความคิด (Abramowitz et al., 2001; Wang et al., 2020) แต่งานทบทวนบางชิ้นพบว่าในคนทั่วไป การกดความคิดได้ผลในบางสถานการณ์ จึงไม่ใช่กฎที่ใช้ได้กับทุกคนทุกครั้ง'},
+
+{id:'separate',name:'อ่านแล้วไม่ตอบ',win:'อ่านแล้ว',loop:'Mind Reading',loopTh:'ลูปเดาใจ',focus:'bell',time:'21:54',use:'ครั้งหน้าที่เริ่มเดาว่าใครคิดอะไรกับเรา ให้เขียน Fact 1 บรรทัด แล้วถามว่า “เราจะทำอะไรต่อ”',key:'SEPARATE',keyTh:'แยก Fact / Assumption / Emotion',unlock:0,prop:'phone',bub:'เขาโกรธเราหรือเปล่า',
+ hook:['สามทุ่มสิบสี่ คุณส่งข้อความสำคัญไป','ขึ้นว่า อ่านแล้ว','สี่สิบนาทีผ่านไป','ยังเงียบ'],
+ scene:'คุณวางมือถือคว่ำ แล้วหยิบขึ้นมาดูอีก หัวเริ่มเล่นบทสนทนาที่ยังไม่เกิดขึ้น',
+ opts:[
+  {s:'press',t:'ปิดแชท บอกตัวเองว่าไม่แคร์',b:'ปากบอกไม่แคร์ แต่คำถามว่าเขาคิดยังไงกับเรายังไม่ถูกตอบ มันจึงรอเด้งขึ้นมาใหม่',v:.8},
+  {s:'probe',t:'ย้อนอ่านแชทเก่า หาว่าเราพูดอะไรผิด',b:'สมองพยายามหาคำตอบจากสิ่งที่เข้าถึงไม่ได้ คือใจของอีกคน เมื่อข้อมูลไม่พอ ก็เติมช่องว่างด้วยการเดา และมักเดาไปทางลบ',v:.9},
+  {s:'flee',t:'ไถหาอย่างอื่นทำ แต่เช็กแชททุกห้านาที',b:'ทุกครั้งที่เช็ก ลูปก็ได้รอบใหม่ การหนีแบบนี้คือการวนแบบช้าๆ',v:.7},
+  {s:'notice',t:'สังเกตว่ากำลังเดาใจเขา แล้วถามตัวเองว่ารู้อะไรจริงบ้าง',b:'แค่เรียกสิ่งที่ทำอยู่ว่า “เดาใจ” ลูปก็เริ่มเบรก เพราะมันแยกเรื่องจริงออกจากเรื่องที่แต่งเอง',v:.35}],
+ chain:['ข้อมูลไม่ครบ','จินตนาการคำตอบ','สมมติฐานเชิงลบ','คิดวน'],
+ game:'sort',
+ c2q:'ตอนนี้ คุณจะทำอะไรกับข้อความนั้น',
+ c2:[{t:'ส่งสิ่งที่ถามได้จริง “ว่างเมื่อไหร่คุยต่อได้นะ” แล้ววางมือถือ',o:'คำถามกลับมาอยู่ในมือคุณ ที่เหลือเป็นเรื่องของเวลา',c:2},
+     {t:'ตั้งจุดหยุด: ถ้าพรุ่งนี้เที่ยงยังเงียบ ค่อยตัดสินใจขั้นต่อไป',o:'มีจุดหยุดคิดแล้ว ไม่ต้องเฝ้าจอทั้งคืน',c:2},
+     {t:'ส่งแคปแชทให้เพื่อนสนิท ช่วยวิเคราะห์ว่าเขาคิดอะไรอยู่',o:'ได้กำลังใจ แต่คำตอบที่ได้ยังเป็นการเดา แค่เปลี่ยนจากหัวเดียวเป็นสองหัว ลูปยังหมุน',c:0}],
+ line:'คำถามที่ตอบไม่ได้ ทำให้คิดได้ไม่รู้จบ เปลี่ยนประธานของคำถามกลับมาที่ตัวเรา แล้วโฟกัสสิ่งที่ควบคุมได้',
+ shift:['เขาคิดอย่างไรกับเรา?','เราจะจัดการกับสิ่งที่เกิดขึ้นอย่างไร?'],
+ ev:'หมายเหตุ: การแยก Fact / Assumption เป็นเครื่องมือฝึกคิดจากกรอบ Sense-Making ไม่ใช่การวินิจฉัย'},
+
+{id:'decide',name:'ถ้าตอนนั้น…',win:'ถ้าตอนนั้น',loop:'Counterfactual',loopTh:'ลูปถ้าตอนนั้น',focus:'loop',time:'23:10',use:'ครั้งหน้าที่คิดว่า “ถ้าตอนนั้น…” ให้ถามต่อว่า “จากตรงนี้ เกณฑ์ของฉันคืออะไร” แล้วเลือก 1 อย่างที่ทำได้ในสัปดาห์นั้น',key:'DECIDE',keyTh:'เลือกจากสิ่งที่ควบคุมได้',unlock:0,prop:'frame',bub:'ถ้าตอนนั้นเลือกอีกทาง…',
+ hook:['ปีที่แล้ว คุณปฏิเสธข้อเสนองานที่หนึ่ง','คืนนี้ คนที่ไปแทนเพิ่งโพสต์ว่าได้เลื่อนตำแหน่ง','เสียงหนึ่งในหัวถามว่า','ถ้าตอนนั้นเลือกอีกทางล่ะ?'],
+ scene:'ภาพของตัวเราอีกคนที่ได้งานนั้น ชัดกว่าชีวิตจริงที่อยู่ตรงหน้า',
+ opts:[
+  {s:'press',t:'บอกตัวเองว่าเลิกคิดได้แล้ว ผ่านไปแล้ว',b:'ความเสียดายถูกปิดฝาไว้ แต่ยังไม่ถูกตอบ ภาพทางที่ไม่ได้เลือกจึงยังสว่างอยู่',v:.75},
+  {s:'probe',t:'เปิดโปรไฟล์เขา ไล่ดูว่าถ้าเราไป ป่านนี้จะเป็นยังไง',b:'สมองสร้างชีวิตจำลองที่ไม่มีปัญหา แล้วเอาไปเทียบกับชีวิตจริงที่มีครบทุกปัญหา เทียบแบบนี้เราแพ้ทุกครั้ง',v:.9},
+  {s:'flee',t:'เปิดเกมเล่นยาวๆ ให้ลืม',b:'ความรู้สึกถูกเลื่อนออกไป แต่คำถามว่าตอนนั้นเลือกถูกไหม ยังวางค้างอยู่บนโต๊ะ',v:.65},
+  {s:'notice',t:'ยอมรับว่าเสียดาย แล้วถามว่าตอนนั้นเลือกด้วยเกณฑ์อะไร',b:'การยอมรับความรู้สึกทำให้ไม่ต้องสู้กับมัน และการกลับไปดูเกณฑ์ ทำให้เห็นว่าตอนนั้นเราเลือกจากข้อมูลที่มี',v:.35}],
+ chain:['มีทางที่ไม่ได้เลือก','สร้างภาพว่าอีกทางดีกว่า','เทียบกับชีวิตจริง','เสียดาย และกลัวเลือกผิดครั้งหน้า'],
+ game:'ghost',
+ c2q:'คืนนี้ คุณจะทำอะไรกับความเสียดาย',
+ c2:[{t:'บอกตัวเองว่า “ตอนนั้นเลือกจากข้อมูลที่มี” แล้วจดวันทบทวนไว้',o:'อดีตได้ที่ลงแล้ว และอนาคตมีนัดชัดเจน',c:2},
+     {t:'ทักไปแสดงความยินดีกับเขาจริงๆ',o:'ความสำเร็จของเขาไม่ได้หักออกจากชีวิตคุณ',c:2},
+     {t:'เปิดหาประกาศงานคืนนี้เลย เผื่อมีที่ที่ดีกว่า',o:'ดูเหมือนลงมือ แต่เป็นการเลือกตอนดึกจากความเสียดาย ไม่ใช่จากเกณฑ์ ลูปเปลี่ยนรูปแต่ยังหมุน',c:0}],
+ line:'ทางที่ไม่ได้เลือกในหัวไม่มีวันมีปัญหา จึงชนะทุกครั้ง ตั้งเกณฑ์ ตั้งวันทบทวน แล้วเลือก Next Action ที่ทำได้จริง',
+ shift:['ถ้าตอนนั้นเลือกอีกทางล่ะ?','จากตรงนี้ ฉันจะเลือกอะไรต่อ ด้วยเกณฑ์ไหน?'],
+ ev:'หมายเหตุ: เกณฑ์ เดดไลน์ และ Next Action มาจากขั้น DECIDE ใน Reset protocol ของกรอบนี้'},
+
+{id:'release',name:'ตีสองกับจอ',win:'ตีสองกับจอ',loop:'Overstimulation',loopTh:'ลูปรับไม่หยุด',focus:'desk',time:'02:15',use:'ครั้งหน้าที่ตาล้าแต่หัวยังเร่ง ให้ปิด input ทีละแหล่ง แล้ววางจอให้ไกลมือ',key:'RELEASE',keyTh:'รู้จังหวะลงมือ และรู้จังหวะพัก',unlock:0,prop:'stream',bub:'อีกคลิปเดียว',
+ hook:['ตีสองสิบห้า','ตาล้า แต่หัวยังเร่ง','คลิปถัดไปเล่นเอง','กลุ่มงานเด้งมาอีกสิบเอ็ดข้อความ'],
+ scene:'คุณบอกตัวเองว่า “อีกคลิปเดียว” เป็นรอบที่เท่าไหร่แล้วก็ไม่รู้',
+ opts:[
+  {s:'press',t:'บังคับตัวเองให้หลับ ทั้งที่จอยังสว่างอยู่ในมือ',b:'สั่งให้หลับ แต่ input ยังไหลเข้า สมองจึงได้ทั้งคำสั่งให้หยุดและงานใหม่ในเวลาเดียวกัน',v:.8},
+  {s:'probe',t:'อ่านข่าวต่ออีกนิด เรื่องนี้ต้องรู้ให้ครบ',b:'ข้อมูลใหม่เข้ามาเรื่อยๆ แต่ไม่ได้ช่วยให้ตัดสินใจอะไรได้คืนนี้ โต๊ะความจำเต็มขึ้นทุกนาที',v:.85},
+  {s:'flee',t:'สลับแอปไปเรื่อยๆ ไม่อยากอยู่กับความเงียบ',b:'ความเงียบคือเวลาที่สมองได้เคลียร์โต๊ะ การหนีความเงียบจึงทำให้ไม่มีช่วงพักเลย',v:.9},
+  {s:'notice',t:'สังเกตว่าตาล้าแต่หัวยังเร่ง แล้ววางจอลง',b:'การรู้ว่าระบบกำลังรับเกินกำลัง คือสัญญาณให้ลดสิ่งเร้า ไม่ใช่เพิ่มแรงฝืน',v:.35}],
+ chain:['รับข้อมูลต่อเนื่อง','ไม่มีช่วงพัก','โต๊ะความจำเต็ม เคลียร์ของเก่าไม่ทัน','สมาธิลดลง พักได้ไม่เต็มที่'],
+ game:'desk',
+ c2q:'วางจอแล้ว คุณจะทำอะไรต่อ',
+ c2:[{t:'เปิดโหมดห้ามรบกวน วางมือถือไกลเตียง แล้วพักโดยไม่ต้องรู้สึกผิด',o:'ไม่มีอะไรใหม่เข้ามา โต๊ะค่อยๆ โล่ง',c:2},
+     {t:'จดงานที่ค้างไว้ 1 บรรทัด ให้ตัวเองตอนเช้าจัดการ',o:'เรื่องงานมีที่อยู่แล้ว ไม่ต้องถือไว้ทั้งคืน',c:2},
+     {t:'เปลี่ยนจากคลิปเป็นพอดแคสต์เบาๆ ให้ช่วยกล่อม',o:'สิ่งเร้าเบาลง แต่ยังมีของใหม่วางบนโต๊ะ ถ้ายังไม่หลับ ลองตัด input ให้หมด',c:1}],
+ line:'บางครั้งสมองไม่ได้ต้องการเวลาคิดเพิ่ม แต่ต้องการช่วงที่ไม่มีอะไรใหม่เข้ามา ลด input ก่อน แล้วพักโดยไม่ต้องรู้สึกผิด',
+ shift:['ทำไมสมองไม่ยอมหยุด?','คืนนี้ ฉันปิด input อะไรได้บ้าง?'],
+ ev:'หลักฐาน: meta-analysis จาก 94 งานวิจัยพบว่าการคิดวนเชิงลบสัมพันธ์กับความยากในการทิ้งข้อมูลที่ไม่เกี่ยวแล้วออกจาก working memory โดยเฉพาะ ไม่ได้แปลว่าคนคิดมากมีความสามารถทางความคิดบกพร่องโดยรวม (Zetsche et al., 2018) ส่วนเกมโต๊ะความจำเป็นการจำลองเพื่ออธิบาย'},
+
+{id:'match',name:'สองประตู',win:'สองประตู',loop:'Decision Stakes',loopTh:'ลูปทุกเรื่องสำคัญเท่ากัน',focus:'door',time:'22:30',use:'ครั้งหน้าก่อนเริ่มคิดเรื่องไหน ให้ถามว่า “ถ้าเลือกผิด แก้ได้ไหม” แล้วใช้แรงคิดตามคำตอบ',key:'MATCH',keyTh:'ใช้แรงคิดให้เหมาะกับเดิมพัน',unlock:2,prop:'doors',bub:'ร้านไหนดี…',
+ hook:['คืนเดียว สองเรื่องรอคำตอบ','เรื่องแรก: พรุ่งนี้จะสั่งข้าวกลางวันให้ทีมร้านไหน','เรื่องที่สอง: จะเซ็นสัญญาเช่าคอนโดสองปีไหม','คุณใช้เวลากับเรื่องแรกไปแล้ว… สี่สิบนาที'],
+ scene:'เมนูร้านอาหารเปิดค้างอยู่ห้าแท็บ ส่วนสัญญาเช่ายังไม่ได้อ่านเลยสักหน้า',
+ opts:[
+  {s:'press',t:'เลื่อนทั้งสองเรื่องไปก่อน ไว้ค่อยคิด',b:'ยังไม่ได้ตัดสินใจ สองเรื่องจึงยังวางอยู่บนโต๊ะ และเรื่องเล็กแย่งที่เรื่องใหญ่',v:.7},
+  {s:'probe',t:'หาข้อมูลทั้งสองเรื่องให้ละเอียดเท่ากัน',b:'แรงคิดถูกเทให้เรื่องที่เปลี่ยนได้พรุ่งนี้ เท่ากับเรื่องที่ผูกพันสองปี พอถึงเรื่องใหญ่ แรงก็หมดแล้ว',v:.85},
+  {s:'flee',t:'ตัดสินใจทั้งสองเรื่องเร็วๆ ให้จบ',b:'ความเร็วดีกับเรื่องข้าวกลางวัน แต่กับสัญญาที่ผิดแล้วต้นทุนสูง ความเร็วกลายเป็นความเสี่ยง',v:.6},
+  {s:'notice',t:'ถามก่อนว่า เรื่องไหนเลือกแล้วเปลี่ยนได้',b:'แยกเดิมพันก่อนเริ่มคิด สมองจะรู้ว่าเรื่องไหนควรเร็ว เรื่องไหนควรช้า',v:.3}],
+ chain:['ทุกเรื่องดูสำคัญเท่ากัน','ใช้วิธีคิดแบบเดียวกับทุกเรื่อง','แรงหมดกับเรื่องเล็ก','Decision fatigue ตอนเจอเรื่องใหญ่'],
+ game:'doors',
+ c2q:'คืนนี้ คุณจะจัดสองเรื่องนี้ยังไง',
+ c2:[{t:'เลือกร้านข้าวภายใน 2 นาที แล้วนัดตัวเองอ่านสัญญาพรุ่งนี้ 1 ชั่วโมง พร้อมลิสต์คำถาม',o:'เรื่องเล็กจบในสองนาที เรื่องใหญ่ได้เวลาและเกณฑ์ของมัน',c:2},
+     {t:'เลือกร้านข้าวทันที ส่วนสัญญา ขอเวลาเจ้าของห้องอีก 3 วัน',o:'ซื้อเวลาให้เรื่องที่ควรช้า และปล่อยเรื่องที่ควรเร็ว',c:2},
+     {t:'โพสต์ถามทีมว่าอยากกินร้านไหน แล้วรอทุกคนตอบก่อนค่อยดูสัญญา',o:'เรื่องเล็กกลายเป็นเรื่องที่ต้องรอ และเรื่องใหญ่ถูกเลื่อนตามไปด้วย ลูปยังหมุน',c:0}],
+ line:'ไม่ใช่ทุกเรื่องควรใช้วิธีเดียวกัน เรื่องที่เปลี่ยนได้ ให้เลือกเร็วแล้วเรียนรู้ เรื่องที่ผิดแล้วแพง ให้ช้า มีเกณฑ์ และมีวันตัดสินใจ',
+ shift:['ทางไหนถูกที่สุด?','เรื่องนี้ ถ้าเลือกผิด แก้ได้ไหม?'],
+ ev:'หมายเหตุ: รายการ Deliberate decision มาจากส่วน Decision intervention ของกรอบนี้'},
+
+{id:'ask',name:'ห้องสุดท้าย',win:'ห้องสุดท้าย',loop:'Thinking ≠ Progress',loopTh:'ลูปคิดแต่ไม่ได้อะไรใหม่',focus:'loop',time:'02:00',use:'ครั้งหน้าที่รู้ตัวว่าคิดเรื่องเดิมเกิน 3 รอบ ให้ถามคำถามสุดท้าย แล้วเลือกระหว่าง “หาข้อมูลเพิ่ม” กับ “Reset 5 ขั้น”',key:'THE QUESTION',keyTh:'ถามก่อนคิดรอบต่อไป',unlock:5,prop:'clock',bub:'เรื่องเดิม รอบที่เท่าไหร่แล้ว',
+ hook:['ห้องสุดท้ายไม่มีเหตุการณ์ใหม่','มีแค่เรื่องเดียว','เรื่องที่คุณคิดวนบ่อยที่สุด','คราวนี้ เรามานับรอบกัน'],
+ scene:'นึกถึงเรื่องหนึ่งที่ค้างอยู่ในหัวคุณจริงๆ ตอนนี้ ไม่ต้องบอกใคร',
+ opts:[
+  {s:'press',t:'พยายามไม่คิดถึงมัน',b:'คุณรู้แล้วจากห้องแรก ว่าตัวเช็กจะเรียกมันกลับมา',v:.8},
+  {s:'probe',t:'คิดต่ออีกรอบ เผื่อจะเจอคำตอบ',b:'อาจได้ ถ้ารอบนี้มีข้อมูลใหม่ เกมถัดไปจะช่วยดูว่าใช่หรือไม่',v:.7},
+  {s:'flee',t:'หาอะไรทำให้ยุ่งไว้ก่อน',b:'ยุ่งได้ แต่เรื่องนี้ยังอยู่ ลองนับรอบดูก่อนหนีไปทำอย่างอื่น',v:.6},
+  {s:'notice',t:'นับดูว่าคิดเรื่องนี้ไปกี่รอบแล้ว',b:'นี่คือคำถามที่ห้องนี้ต้องการพอดี',v:.35}],
+ chain:['คิดเรื่องเดิม','ไม่มีข้อมูลใหม่','ไม่มีเกณฑ์ ไม่มี Next Action','รู้สึกแย่ลงทุกรอบ'],
+ bnote:'งานภาพสมองพบว่าการคิดวนสัมพันธ์กับบริเวณใน Default Mode Network แต่ผลแต่ละงานยังไม่สอดคล้องกันทั้งหมด จึงไม่ควรสรุปว่าเครือข่ายใด “พัง” หรือ “หยุดสลับโหมด” (Zhou et al., 2020)',
+ game:'count',
+ c2q:'ก่อนออกจากห้องสุดท้าย คุณจะพกคำถามไหนกลับไป',
+ c2:[{t:'ความคิดรอบต่อไป จะทำให้ฉันรู้อะไรเพิ่มขึ้น หรือแค่ทำให้ฉันรู้สึกแย่ลง?',o:'คำถามนี้มีคำตอบเสมอ และคำตอบบอกว่าควรคิดต่อ หรือควรพัก',c:2},
+     {t:'ฉันต้องรู้อะไรอีก ก่อนตัดสินใจเรื่องนี้?',o:'ความคิดได้ทิศทาง จากวงกลมกลายเป็นเส้นตรง',c:2},
+     {t:'ทำไมฉันถึงคิดมากแบบนี้?',o:'คำถามนี้มักพาวนกลับมาที่ตัวเอง ลองเปลี่ยนเป็นคำถามที่มีคำตอบ',c:1}],
+ line:'เป้าหมายไม่ใช่หยุดคิด แต่หยุดความคิดที่ไม่สร้างอะไรใหม่ ถ้าคิดซ้ำแล้วไม่มีข้อมูลใหม่ ไม่มีเกณฑ์ และไม่มี Next Action ให้เปลี่ยนโหมด ไม่ใช่เพิ่มเวลาคิด',
+ shift:['ฉันต้องคิดอีกแค่ไหน?','ความคิดรอบต่อไป จะทำให้ฉันรู้อะไรเพิ่มขึ้น หรือแค่ทำให้ฉันรู้สึกแย่ลง?'],
+ ev:'หลักฐาน: งาน fMRI พบว่าการตั้งชื่ออารมณ์ (affect labeling) สัมพันธ์กับการตอบสนองของ amygdala ที่ลดลง แต่ไม่ควรตีความว่าเป็นวิธีรักษาที่รับประกันผล (Lieberman et al., 2007)'}
+];
+
+/* ---------- helpers ---------- */
+const doneN=()=>R.filter(r=>S.done[r.id]).length;
+const unlocked=i=>{const r=R[i];if(S.done[r.id])return true;return doneN()>=r.unlock};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let timers=[];
+const later=(fn,ms)=>{const id=setTimeout(fn,ms);timers.push(id);return id};
+const every=(fn,ms)=>{const id=setInterval(fn,ms);timers.push(id);return id};
+const clearAll=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
+
+const panel=$('#panel');
+function show(html){
+  panel.innerHTML='<div class="wrap">'+html+'</div>';
+  panel.scrollTop=0;
+  const w=panel.firstChild;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add('in')));
+  return w;
+}
+
+/* ---------- camera ---------- */
+let cur='city';
+function go(to,dir,origin){
+  if(to===cur)return;
+  const a=$('#L-'+cur),b=$('#L-'+to);
+  const o=origin||['50%','50%'];
+  a.style.transformOrigin=b.style.transformOrigin=o[0]+' '+o[1];
+  if(RM){a.classList.remove('on');b.style.transform='none';b.classList.add('on');cur=to;return}
+  b.style.transition='none';
+  b.style.transform=dir==='in'?'scale(.35)':'scale(2.8)';
+  b.classList.add('on');b.style.opacity='0';
+  void b.offsetWidth;
+  b.style.transition='';b.style.transform='scale(1)';b.style.opacity='1';
+  a.style.transform=dir==='in'?'scale(2.8)':'scale(.35)';a.style.opacity='0';
+  const prev=a;
+  setTimeout(()=>{if(prev.id!=='L-'+cur){prev.classList.remove('on');prev.style.opacity=''}},950);
+  cur=to;
+}
+function originOf(el){
+  const s=$('#stage').getBoundingClientRect(),r=el.getBoundingClientRect();
+  return [((r.left+r.width/2-s.left)/s.width*100).toFixed(1)+'%',((r.top+r.height/2-s.top)/s.height*100).toFixed(1)+'%'];
+}
+
+/* ---------- seeded random for drawings ---------- */
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+
+/* ---------- CITY ---------- */
+const WIN=[[240,250],[400,370],[530,210],[660,320],[270,470],[560,480]];
+const BLD=[[40,260,170],[210,180,120],[330,300,170],[500,140,130],[630,240,150],[780,330,120]];
+function buildCity(){
+  seed=7;
+  let s='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0d12"/><stop offset="1" stop-color="#1d2530"/></linearGradient>'+
+  '<radialGradient id="wg"><stop offset="0" stop-color="#F4C86A" stop-opacity=".75"/><stop offset="1" stop-color="#F4C86A" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="tg"><stop offset="0" stop-color="#2F8C78" stop-opacity=".7"/><stop offset="1" stop-color="#2F8C78" stop-opacity="0"/></radialGradient></defs>';
+  s+='<rect width="900" height="700" fill="url(#sky)"/>';
+  for(let i=0;i<60;i++)s+=`<circle cx="${(rnd()*900).toFixed(0)}" cy="${(rnd()*300).toFixed(0)}" r="${(rnd()*1.4+.4).toFixed(1)}" fill="#F1EADB" opacity="${(rnd()*.5+.2).toFixed(2)}"/>`;
+  s+='<circle cx="745" cy="95" r="38" fill="#F1EADB"/><circle cx="760" cy="86" r="34" fill="#0e1218"/>';
+  s+='<text x="450" y="80" text-anchor="middle" fill="#8A8F98" font-family="Trirong,serif" font-style="italic" font-size="24">Thinking ≠ Progress</text>';
+  // far skyline
+  let far='M0 700 L0 420';for(let x=0;x<=900;x+=45){const h=330+rnd()*120;far+=` L${x} ${h.toFixed(0)} L${x+45} ${h.toFixed(0)}`}
+  s+=`<path d="${far} L900 700 Z" fill="#161c24"/>`;
+  BLD.forEach(([x,y,w])=>{
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${700-y}" fill="#1f2731"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="#2c3642"/><rect x="${x+w-10}" y="${y}" width="10" height="${700-y}" fill="#18202a"/>`;
+    for(let wy=y+24;wy<690;wy+=34)for(let wx=x+14;wx<x+w-22;wx+=26){const lit=rnd()<.14;s+=`<rect x="${wx}" y="${wy}" width="14" height="18" fill="${lit?'#F4C86A':'#151b22'}" opacity="${lit?(.25+rnd()*.35).toFixed(2):1}"/>`}
+  });
+  s+='<rect y="660" width="900" height="40" fill="#0d1116"/>';
+  s+='<g id="wins"></g>';
+  $('#city').innerHTML=s;
+  drawWins();
+}
+function drawWins(){
+  let s='';
+  WIN.forEach(([x,y],i)=>{
+    const r=R[i],dn=!!S.done[r.id],un=unlocked(i);
+    const st=dn?'done':un?'avail':'locked';
+    const fill=dn?'#2F8C78':un?'#F4C86A':'#262e38';
+    s+=`<g class="win ${st}" data-i="${i}" tabindex="${un?0:-1}" role="button" aria-label="${esc(r.name)}${dn?' (เก็บแล้ว)':un?'':' (ยังล็อก)'}">`;
+    if(un)s+=`<circle class="glow" cx="${x+22}" cy="${y+28}" r="62" fill="url(#${dn?'tg':'wg'})"/>`;
+    s+=`<rect x="${x-4}" y="${y-4}" width="52" height="64" fill="#11161d"/><rect class="glass" x="${x}" y="${y}" width="44" height="56" fill="${fill}"/><rect x="${x+21}" y="${y}" width="2" height="56" fill="#11161d" opacity=".6"/>`;
+    if(dn)s+=`<path d="M${x+12} ${y+29} l7 7 l14 -15" stroke="#F1EADB" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if(!un)s+=`<rect x="${x+15}" y="${y+28}" width="14" height="12" rx="2" fill="#5E636B"/><path d="M${x+17} ${y+28} v-4 a5 5 0 0 1 10 0 v4" stroke="#5E636B" stroke-width="2.5" fill="none"/>`;
+    s+=`<text x="${x+22}" y="${y+86}" text-anchor="middle" font-family="Mali,sans-serif" font-size="19" fill="${un?(dn?'#7fd1bd':'#F4C86A'):'#5E636B'}" paint-order="stroke" stroke="#11161d" stroke-width="5">${esc(r.win)}</text></g>`;
+  });
+  $('#wins').innerHTML=s;
+}
+$('#L-dark').addEventListener('click',()=>{clearAll();document.querySelectorAll('#hook .ln').forEach(l=>l.classList.add('show'))});
+$('#city').addEventListener('click',e=>{const g=e.target.closest('.win');if(g&&unlocked(+g.dataset.i))startRun(+g.dataset.i)});
+$('#city').addEventListener('keydown',e=>{const g=e.target.closest('.win');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(unlocked(+g.dataset.i))startRun(+g.dataset.i)}});
+
+/* ---------- ROOM ---------- */
+function buildRoom(r,mood){
+  // mood: 0 tense, 1 mid, 2 calm
+  const warm=[.12,.32,.55][mood],halo=[.95,.5,.12][mood];
+  let s='<defs><radialGradient id="lampg" cx=".5" cy=".2" r=".8"><stop offset="0" stop-color="#F4C86A" stop-opacity=".9"/><stop offset="1" stop-color="#F4C86A" stop-opacity="0"/></radialGradient>'+
+   '<radialGradient id="scr"><stop offset="0" stop-color="#9fd8ff" stop-opacity=".55"/><stop offset="1" stop-color="#9fd8ff" stop-opacity="0"/></radialGradient></defs>';
+  s+='<rect width="900" height="700" fill="#151a21"/><rect y="530" width="900" height="170" fill="#0f1318"/><rect y="526" width="900" height="6" fill="#222a34"/>';
+  // window
+  s+='<rect x="96" y="96" width="250" height="196" fill="#0b0e13" stroke="#2a333e" stroke-width="10"/><circle cx="300" cy="140" r="16" fill="#F1EADB" opacity=".85"/>';
+  for(let i=0;i<9;i++){const h=60+((i*37)%70);s+=`<rect x="${104+i*27}" y="${288-h}" width="24" height="${h}" fill="#1c232c"/>`}
+  s+='<rect x="217" y="96" width="6" height="196" fill="#2a333e"/>';
+  // lamp light
+  s+=`<polygon points="690,250 560,530 830,530" fill="url(#lampg)" opacity="${warm}"/>`;
+  s+='<rect x="684" y="250" width="10" height="276" fill="#2c343f"/><path d="M650 250 L728 250 L712 205 L666 205 Z" fill="#E9D7A8" opacity=".9"/><rect x="664" y="520" width="52" height="8" rx="3" fill="#2c343f"/>';
+  // bed
+  s+='<rect x="520" y="440" width="350" height="92" rx="10" fill="#273041"/><rect x="760" y="410" width="100" height="46" rx="18" fill="#3a4559"/><rect x="520" y="430" width="350" height="18" rx="8" fill="#323c4e"/>';
+  // desk
+  s+='<rect x="60" y="430" width="300" height="14" fill="#3a3229"/><rect x="74" y="444" width="10" height="86" fill="#2b251f"/><rect x="336" y="444" width="10" height="86" fill="#2b251f"/>';
+  // props
+  if(r.prop==='laptop')s+='<path d="M140 428 L260 428 L250 352 L150 352 Z" fill="#2a3340"/><rect x="156" y="358" width="88" height="62" fill="#9fd8ff" opacity=".35"/><rect x="130" y="426" width="140" height="6" fill="#3e4855"/><text x="200" y="396" text-anchor="middle" font-size="20" fill="#F1EADB" font-family="Trirong,serif">7</text>';
+  if(r.prop==='phone')s+='<rect x="190" y="404" width="28" height="22" rx="3" fill="#2a3340"/>';
+  if(r.prop==='frame')s+='<rect x="400" y="120" width="120" height="90" fill="#0f1318" stroke="#4a5360" stroke-width="5"/><path d="M460 205 L460 172 L420 135" stroke="#F1EADB" stroke-width="3" fill="none"/><path d="M460 172 L500 135" stroke="#E8643A" stroke-width="3" stroke-dasharray="5 5" fill="none"/>';
+  if(r.prop==='stream'){s+='<circle cx="470" cy="420" r="120" fill="url(#scr)" opacity=".8"/>';for(let i=0;i<4;i++)s+=`<rect x="${560+i*16}" y="${160+i*38}" width="150" height="28" rx="6" fill="#F1EADB" opacity="${(.55-i*.1).toFixed(2)}"/>`}
+  if(r.prop==='doors')s+='<rect x="400" y="300" width="56" height="226" fill="#2d3a36" stroke="#2F8C78" stroke-width="4"/><circle cx="446" cy="420" r="4" fill="#2F8C78"/><rect x="250" y="300" width="70" height="128" fill="#3a2a24" stroke="#E8643A" stroke-width="4"/><circle cx="308" cy="370" r="4" fill="#E8643A"/><text x="285" y="296" text-anchor="middle" font-family="Mali" font-size="15" fill="#E8643A">ผิดแล้วแพง</text><text x="428" y="290" text-anchor="middle" font-family="Mali" font-size="15" fill="#7fd1bd">เปลี่ยนได้</text>';
+  if(r.prop==='clock')s+='<circle cx="560" cy="120" r="40" fill="#1b2129" stroke="#8A8F98" stroke-width="4"/><path d="M560 120 L560 92 M560 120 L584 120" stroke="#F1EADB" stroke-width="4" stroke-linecap="round"/>';
+  // figure
+  s+='<path d="M420 520 C 420 470 425 420 440 395 L500 395 C 515 420 520 470 520 520 Z" fill="#2b323d"/><path d="M425 520 L405 560 L440 560 L450 520 Z M515 520 L535 560 L500 560 L490 520 Z" fill="#232a33"/>';
+  s+='<circle id="head" cx="470" cy="352" r="40" fill="#343c48"/>';
+  if(r.prop==='phone'||r.prop==='stream')s+='<rect x="500" y="400" width="22" height="36" rx="4" fill="#cfe9ff" opacity=".9"/><circle cx="511" cy="418" r="40" fill="url(#scr)"/>';
+  // loop halo around head
+  s+=`<g id="halo" transform="translate(470 352)" opacity="${halo}"><circle r="68" fill="none" stroke="#E8643A" stroke-width="4" stroke-dasharray="16 12"/><circle r="6" cx="68" fill="#E8643A"/></g>`;
+  // thought bubble
+  const bt=mood===2?'…':r.bub, bs=mood===2?.6:1;
+  s+=`<g opacity="${mood===2?.55:1}"><circle cx="440" cy="296" r="7" fill="#F1EADB"/><circle cx="425" cy="270" r="11" fill="#F1EADB"/>
+   <ellipse cx="450" cy="${222}" rx="${(Math.max(110,bt.length*12)*bs).toFixed(0)}" ry="${(46*bs).toFixed(0)}" fill="#F1EADB"/>
+   <text x="450" y="231" text-anchor="middle" font-family="Mali,sans-serif" font-size="26" fill="${mood===0?'#b3441f':'#1C1F24'}">${esc(bt)}</text></g>`;
+  s+=`<text x="780" y="70" text-anchor="end" font-family="Trirong,serif" font-size="34" fill="#F4C86A" opacity=".85">${esc(r.time)}</text>`;
+  $('#room').innerHTML=s;
+}
+
+/* ---------- BRAIN ---------- */
+let spd=60,ang=0,last=0,halAng=0;
+function blob(cx,cy,rx,ry,seedv){let d='';for(let k=0;k<=72;k++){const t=k/72*Math.PI*2,m=1+.05*Math.sin(6*t+seedv)+.035*Math.sin(11*t+seedv*2);const x=cx+Math.cos(t)*rx*m,y=cy+Math.sin(t)*ry*m;d+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d+'Z'}
+function buildBrain(r){
+  let s='<rect width="900" height="700" fill="#0e1217"/>';
+  s+='<path d="M290 640 C 240 570 225 500 236 430 C 178 395 168 300 216 220 C 266 130 378 76 482 82 C 604 88 694 160 714 262 C 722 300 716 332 736 362 L 768 412 C 776 424 764 433 750 435 L 737 437 C 742 462 737 482 722 492 C 730 512 722 532 700 542 C 690 572 660 588 620 588 L 602 640 Z" fill="#141a21" stroke="#F1EADB" stroke-opacity=".28" stroke-width="2.5"/>';
+  s+=`<path d="${blob(470,300,215,165,1.3)}" fill="#19212b" stroke="#8A8F98" stroke-opacity=".35" stroke-width="2"/>`;
+  s+='<path d="M300 250 q40 -40 80 -10 t80 -20 t70 10 M290 330 q50 30 100 0 t90 10 t90 -20 M340 200 q30 20 60 0 M520 190 q30 25 70 5 M560 380 q30 20 70 -10" stroke="#8A8F98" stroke-opacity=".22" stroke-width="3" fill="none"/>';
+  // bell
+  s+='<g transform="translate(250 205)"><path class="bell" id="bell" d="M0 0 C -26 0 -30 26 -30 46 L -38 58 L 38 58 L 30 46 C 30 26 26 0 0 0 Z" fill="#E8643A"/><circle cy="64" r="6" fill="#E8643A"/></g><text x="250" y="300" text-anchor="middle" font-size="19" fill="#c9ccd1" font-family="IBM Plex Sans Thai,sans-serif">สัญญาณเตือน</text>';
+  // exit door
+  s+='<rect x="652" y="330" width="56" height="86" fill="#0e1217" stroke="#2F8C78" stroke-width="4"/><rect id="doorp" x="654" y="332" width="52" height="82" fill="#22524a"/><text x="680" y="446" text-anchor="middle" font-size="19" fill="#7fd1bd" font-family="IBM Plex Sans Thai,sans-serif">ทางออก</text>';
+  // loop
+  s+='<g transform="translate(470 270)"><circle r="104" fill="#E8643A" opacity=".06" id="lglow"/><g id="spin"><circle r="96" fill="none" stroke="#E8643A" stroke-width="5" stroke-dasharray="22 14" id="lring"/>';
+  for(let k=0;k<3;k++){const a=k*120*Math.PI/180;const x=Math.cos(a)*96,y=Math.sin(a)*96;const deg=k*120+90;s+=`<path d="M-9 -8 L9 0 L-9 8 Z" fill="#E8643A" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${deg})"/>`}
+  for(let k=0;k<6;k++){const a=(k*60+30)*Math.PI/180;s+=`<circle cx="${(Math.cos(a)*96).toFixed(1)}" cy="${(Math.sin(a)*96).toFixed(1)}" r="5" fill="#F4C86A"/>`}
+  s+=`</g><text y="2" text-anchor="middle" font-family="Trirong,serif" font-size="${r.loop.length>14?22:27}" font-weight="700" fill="#F1EADB">${esc(r.loop)}</text><text y="32" text-anchor="middle" font-size="${r.loopTh.length>16?14:17}" fill="#c9ccd1" font-family="IBM Plex Sans Thai,sans-serif">${esc(r.loopTh)}</text></g>`;
+  const F={bell:[250,240,78],desk:[470,452,150],door:[680,380,74]}[r.focus];
+  if(F)s+=`<circle cx="${F[0]}" cy="${F[1]}" r="${F[2]}" fill="none" stroke="#F4C86A" stroke-width="3" stroke-dasharray="6 8"/><text x="${F[0]}" y="${F[1]-F[2]-10}" text-anchor="middle" font-family="Mali,sans-serif" font-size="18" fill="#F4C86A">ห้องนี้ดูตรงนี้</text>`;
+  // desk
+  s+='<text x="470" y="418" text-anchor="middle" font-size="19" fill="#c9ccd1" font-family="IBM Plex Sans Thai,sans-serif">โต๊ะความจำ (working memory)</text><rect x="345" y="428" width="250" height="62" rx="6" fill="#0e1217" stroke="#F1EADB" stroke-opacity=".3" stroke-width="2"/>';
+  for(let k=0;k<6;k++)s+=`<rect class="slot" x="${357+k*39}" y="440" width="30" height="38" rx="3" fill="#1c232c"/>`;
+  s+='<text x="450" y="680" text-anchor="middle" font-size="16" fill="#5E636B" font-family="IBM Plex Sans Thai,sans-serif">ภาพเปรียบเทียบ ไม่ใช่ตำแหน่งจริงในสมอง</text>';
+  $('#brain').innerHTML=s;
+}
+function setLoop(v,slots){
+  v=Math.max(0,Math.min(1,v));
+  spd=15+v*240;
+  const ring=$('#lring');if(!ring)return;
+  ring.setAttribute('stroke-opacity',(.35+.65*v).toFixed(2));
+  $('#lglow').setAttribute('opacity',(.04+.22*v).toFixed(2));
+  const n=slots==null?Math.round(v*6):slots;
+  document.querySelectorAll('#brain .slot').forEach((el,k)=>el.setAttribute('fill',k<n?'#E8643A':'#1c232c'));
+  $('#bell').classList.toggle('shake',v>.7);
+  $('#doorp').setAttribute('width',(52*Math.min(1,v+.1)).toFixed(0));
+}
+function tick(t){
+  const dt=Math.min(.05,(t-(last||t))/1000);last=t;
+  if(!RM){
+    if(cur==='brain'){ang=(ang+spd*dt)%360;const g=$('#spin');if(g)g.setAttribute('transform',`rotate(${ang.toFixed(1)})`)}
+    if(cur==='room'){halAng=(halAng+50*dt)%360;const h=$('#halo');if(h)h.setAttribute('transform',`translate(470 352) rotate(${halAng.toFixed(1)})`)}
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- HOME ---------- */
+const homeBtn=$('#homeBtn');
+function home(fromRun){
+  clearAll();
+  drawWins();
+  homeBtn.hidden=true;
+  if(cur!=='city')go('city','out',run&&run.o);
+  run=null;
+  updBook();
+  const n=doneN();
+  let h=`<p class="kick"><span class="dot"></span>คืนนี้คุณเก็บบทเรียนแล้ว ${n} จาก 6</p>
+  <h1>ตีสอง</h1>
+  <p class="lead">หกคืน หกห้อง แต่ละคืนคุณจะเข้าไปในเหตุการณ์หนึ่ง ซูมเข้าไปดูว่าสมองกำลังวนแบบไหน แล้วเก็บบทเรียนกลับมา 1 เรื่อง เลือกหน้าต่างที่มีไฟ หรือเลือกจากรายการด้านล่าง</p>
+  <div class="meter" aria-hidden="true">${R.map(r=>`<i class="${S.done[r.id]?'on':''}"></i>`).join('')}</div>
+  <div class="trips">${R.map((r,i)=>{const dn=!!S.done[r.id],un=unlocked(i);
+    const need=r.unlock-n;
+    return `<button class="trip ${dn?'done':''}" data-act="start" data-i="${i}" ${un?'':'disabled'}><i class="lamp"></i><div><b>${esc(r.name)}</b><span>${un?'ลูป '+esc(r.loop):'ปลดล็อกเมื่อเก็บบทเรียนอีก '+need+' บท'}</span></div><em>${dn?'เก็บแล้ว · เล่นซ้ำได้':un?'พร้อม':'ล็อก'}</em></button>`}).join('')}</div>
+  <p class="small">ทุกห้องไม่มีคำตอบผิด ทางที่คุณเลือกบอกว่าคุณมักรับมือกับความคิดแบบไหน เล่นครบ 6 ห้องจะได้แผนที่ความคิดของคุณ ความคืบหน้าบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น</p>
+  <p class="note">เกมนี้เป็นเครื่องมือสะท้อนตัวเอง ไม่ใช่การวินิจฉัยทางคลินิก ถ้าการคิดวนรบกวนการนอน การทำงาน หรือชีวิตประจำวันต่อเนื่อง ควรปรึกษาผู้เชี่ยวชาญด้านสุขภาพจิต</p>
+  <p class="small">ออกแบบโดย Rabbit4eye · ต่อยอดจากเนื้อหา Mission To The Moon EP.2783 และกรอบ Overthinking: The Sense-Making System</p>`;
+  const L=S.last&&R.find(r=>r.id===S.last);
+  if(!fromRun&&L&&S.done[L.id]&&S.used[L.id]==null)h=`<div class="checkin"><p class="kick">ก่อนเข้าคืนใหม่</p><p>คืนก่อนคุณเก็บ <b>${esc(L.key)}</b> ไว้ พร้อมข้อนี้: ${esc(L.use)}</p><p><b>ได้ลองใช้ในชีวิตจริงหรือยัง?</b></p><div class="row"><button class="go" data-act="used" data-v="1">ลองแล้ว</button><button class="go ghost" data-act="used" data-v="0">ยังไม่ได้ลอง</button></div></div>`+h;
+  if(fromRun&&n===6)h=`<div class="card"><p class="kick">ครบหกห้องแล้ว</p><div class="key">แผนที่ความคิด</div><p>คุณเก็บบทเรียนครบทั้ง 6 เรื่อง เปิดสมุดเพื่อดูแผนที่ความคิดของคุณ</p><button class="go" data-act="book">เปิดสมุด</button></div>`+h;
+  show(h);
+}
+
+/* ---------- RUN ---------- */
+let run=null;
+function startRun(i){
+  clearAll();
+  const r=R[i];
+  const g=document.querySelector(`#wins .win[data-i="${i}"]`);
+  run={i,r,o:g?originOf(g):['50%','50%'],c1:null,c2:null,extra:{}};
+  homeBtn.hidden=false;
+  const hk=$('#hook');
+  hk.innerHTML=r.hook.map(t=>`<span class="ln">${esc(t)}</span>`).join('');
+  go('dark','in',run.o);
+  const lines=[...hk.children];
+  if(RM)lines.forEach(l=>l.classList.add('show'));
+  else lines.forEach((l,k)=>later(()=>l.classList.add('show'),700+k*1150));
+  show(`<p class="kick"><span class="dot"></span>คืนที่ ${i+1} · ${esc(r.name)}</p><h2>${esc(r.name)}</h2><p class="small">อ่านบนจอ หรือแตะภาพเพื่อข้าม แล้วเดินเข้าไปในห้อง</p><button class="go" data-act="scene">เข้าไปในห้อง</button>`);
+}
+function scene(){
+  clearAll();
+  const r=run.r;
+  buildRoom(r,0);
+  go('room','in');
+  const tried=S.tried[r.id]||[];
+  show(`<p class="kick"><span class="dot"></span>ซูมเข้าไปในเหตุการณ์</p><h2>${esc(r.name)}</h2><p class="lead">${esc(r.scene)}</p>
+   <p><b>ทางแยกที่ 1</b> ปฏิกิริยาแรกของคุณคือ…</p>
+   <div class="opts">${shuf(r.opts).map(o=>`<button class="opt" data-act="c1" data-s="${o.s}"><span>${esc(o.t)}</span>${tried.includes(o.s)?'<span class="tag">เคยเลือก</span>':''}</button>`).join('')}</div>
+   <p class="small">เลือกตามที่คุณมักทำจริง ไม่ใช่ที่คิดว่าควรทำ</p>`);
+}
+function pickC1(s){
+  const r=run.r,o=r.opts.find(x=>x.s===s);
+  run.c1=o;
+  const t=S.tried[r.id]||[];if(!t.includes(s))t.push(s);S.tried[r.id]=t;save();
+  buildBrain(r);
+  const head=$('#head');
+  go('brain','in',head?originOf(head):['52%','50%']);
+  setLoop(o.v);
+  const w=show(`<p class="kick"><span class="dot"></span>ซูมเข้าไปในสมอง · คุณเลือก${STY[s].v}</p><div class="quote">${esc(o.t)}</div>
+   <p class="lead">${esc(o.b)}</p>
+   <p><b>ลูปนี้หมุนแบบนี้</b></p>
+   <ol class="chain">${r.chain.map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
+   ${r.bnote?`<p class="note">${esc(r.bnote)}</p>`:''}
+   <button class="go" data-act="game">ลองเล่นกับลูปนี้</button>`);
+  [...w.querySelectorAll('.chain li')].forEach((li,k)=>RM?li.classList.add('show'):later(()=>li.classList.add('show'),500+k*450));
+}
+function toChoice2(){
+  clearAll();
+  const r=run.r;
+  show(`<p class="kick"><span class="dot"></span>ทางแยกที่ 2</p><h2>${esc(r.c2q)}</h2>
+   <div class="opts">${r.c2.map((c,k)=>`<button class="opt" data-act="c2" data-k="${k}"><span>${esc(c.t)}</span></button>`).join('')}</div>`);
+}
+function pickC2(k){
+  const r=run.r,c=r.c2[k];run.c2=k;
+  setLoop([.85,.5,.12][c.c]);
+  later(()=>{buildRoom(r,c.c);go('room','out',['52%','50%'])},RM?0:700);
+  show(`<p class="kick"><span class="dot"></span>ซูมออกมาดูผล</p><div class="quote">${esc(c.t)}</div><p class="lead">${esc(c.o)}</p>
+   ${c.c<2?'<p class="small">ห้องนี้ยังให้ลองใหม่ได้ ไม่มีการหักคะแนน</p>':''}
+   <div class="row"><button class="go" data-act="card">เก็บบทเรียนคืนนี้</button>${c.c<2?'<button class="go ghost" data-act="c2go">ลองอีกทาง</button>':''}</div>`);
+}
+function card(){
+  const r=run.r,o=run.c1;
+  const first=!S.done[r.id];
+  S.done[r.id]={s:o.s,v:o.v,c2:run.c2,x:run.extra};S.last=r.id;if(first)delete S.used[r.id];save();
+  updBook();
+  const tried=(S.tried[r.id]||[]).length;
+  show(`<p class="kick"><span class="dot"></span>${first?'บทเรียนใหม่เข้าสมุดแล้ว':'อัปเดตบทเรียนในสมุดแล้ว'} · ${doneN()}/6</p>
+   <div class="card"><span class="me">คืนนี้คุณเลือก${STY[o.s].v}</span>
+    <div class="key">${esc(r.key)}</div><div class="keyth">${esc(r.keyTh)}</div>
+    <p>${esc(r.line)}</p>
+    <div class="shift"><s>${esc(r.shift[0])}</s><b>${esc(r.shift[1])}</b></div>
+    <div class="use"><b>ลองใช้ครั้งหน้า</b>${esc(r.use)}</div>
+    <ol class="log"><li><span>ทางแยก 1</span>${esc(o.t)}</li>${run.extra.g?`<li><span>มินิเกม</span>${esc(run.extra.g)}</li>`:''}<li><span>ทางแยก 2</span>${esc(r.c2[run.c2].t)}</li></ol>
+    <p class="small">${esc(r.ev)}</p></div>
+   <p class="small">ห้องนี้มี 4 ทางให้เลือก คุณเดินมาแล้ว ${tried} ทาง${tried<4?' ยังมีทางที่คุณยังไม่เคยเดิน':''}</p>
+   <div class="row"><button class="go" data-act="home">กลับเมือง</button><button class="go ghost" data-act="book">เปิดสมุด</button></div>`);
+}
+
+/* ---------- GAMES ---------- */
+function game(){
+  clearAll();
+  ({bear,sort,ghost,desk,doors,count})[run.r.game]();
+}
+const doneBtn='<button class="go" data-act="c2go" hidden id="gdone">ไปทางแยกที่ 2</button>';
+const revealDone=()=>{const b=$('#gdone');if(b){b.hidden=false;b.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}};
+
+function bear(){
+  const words=['สไลด์ 7','ถ้าตอบไม่ได้ล่ะ','ลืมตัวเลข','หัวหน้าจะว่าไง','เวลาไม่พอ','พรุ่งนี้แล้ว','ถ้าเสียงสั่น'];
+  const w=show(`<p class="kick"><span class="dot"></span>มินิเกม · หมีขาว</p><h2>ภารกิจ: ห้ามคิดถึงเรื่องงาน</h2>
+   <p id="bmsg">ช่วงแรก 12 วินาที แตะปัดความคิดทิ้งทุกครั้งที่มันโผล่</p>
+   <div class="tbar"><i id="tb"></i></div>
+   <div class="box bear" id="bb"><span class="bstat">ความคิดที่โผล่ <b id="bc">0</b></span></div>
+   <button class="go" id="bgo">เริ่ม</button><div id="bres"></div>${doneBtn}`);
+  const bb=$('#bb');let phase=0,n1=0,n2=0,t0=0;
+  const spawn=(drift)=>{
+    if(bb.querySelectorAll('.chip:not(.drift)').length>=14&&!drift)return;
+    const c=document.createElement('button');c.className='chip'+(drift?' drift':'');c.type='button';
+    c.textContent=words[Math.floor(Math.random()*words.length)];
+    c.style.left=(4+Math.random()*62)+'%';c.style.top=(8+Math.random()*68)+'%';
+    bb.appendChild(c);
+    if(drift){n2++;later(()=>c.remove(),4300)}else n1++;
+    $('#bc').textContent=phase===1?n1:n2;
+    setLoop(phase===1?Math.min(1,.4+bb.querySelectorAll('.chip:not(.drift)').length/14):.6-Math.min(.45,(Date.now()-t0)/22000));
+  };
+  bb.addEventListener('click',e=>{
+    const c=e.target.closest('.chip');if(!c||phase!==1||c.classList.contains('drift'))return;
+    c.remove();later(()=>spawn(),550);later(()=>spawn(),900);
+  });
+  $('#bgo').addEventListener('click',()=>{
+    $('#bgo').hidden=true;phase=1;t0=Date.now();spawn();
+    every(()=>{if(phase===1)spawn()},1100);
+    const tb=$('#tb');
+    every(()=>{const e=(Date.now()-t0)/1000;
+      if(phase===1){tb.style.width=Math.min(100,e/12*100)+'%';if(e>=12){phase=2;t0=Date.now();bb.querySelectorAll('.chip').forEach(c=>c.remove());$('#bmsg').textContent='ช่วงที่สอง 10 วินาที ไม่ต้องปัดแล้ว แค่ดูความคิดลอยผ่านไปเอง';$('#bc').textContent='0';tb.style.background='#2F8C78';tb.style.width='0'}}
+      else if(phase===2){tb.style.width=Math.min(100,e/10*100)+'%';if(e>=10){phase=3;end()}}
+    },200);
+    let gap=1500;const drip=()=>{if(phase===2){spawn(true);gap+=450}if(phase<3)later(drip,phase===2?gap:400)};later(drip,400);
+  });
+  function end(){
+    clearAll();
+    $('#bres').innerHTML=`<div class="cmp"><div><b>${n1}</b>ความคิดที่โผล่ ตอนพยายามปัดทิ้ง</div><div><b>${n2}</b>ความคิดที่โผล่ ตอนแค่ดูมันผ่านไป</div></div>
+     <p>ในเกมนี้ ทุกครั้งที่ปัดทิ้ง จะมีความคิดเด้งกลับมาสองอัน เพื่อให้เห็นภาพของผล rebound</p>
+     <p class="small">นี่คือการจำลองเพื่ออธิบาย ไม่ใช่ผลการทดลองจริง และในชีวิตจริงผลนี้ไม่ได้เกิดกับทุกคนทุกครั้ง</p>`;
+    run.extra.g=`ปัดทิ้งแล้วโผล่ ${n1} ครั้ง · ปล่อยผ่านแล้วโผล่ ${n2} ครั้ง`;
+    setLoop(.3);revealDone();
+  }
+}
+
+function sort(){
+  const items=shuf([['ข้อความขึ้นว่าอ่านแล้ว ตอน 21:14','f'],['เขาไม่พอใจที่เราพูดแบบนั้น','a'],['ผ่านมา 40 นาที ยังไม่มีคำตอบ','f'],['เขาตั้งใจเมินเรา','a'],['ตอนนี้เขากำลังทำอะไรอยู่','u'],['เขาจะตอบกลับมาไหม','u']]);
+  const lab={f:'ข้อเท็จจริง',a:'สมมติฐาน',u:'ยังไม่รู้'};
+  const pick={};
+  const w=show(`<p class="kick"><span class="dot"></span>มินิเกม · คัดแยก</p><h2>อะไรคือเรื่องจริง อะไรคือเรื่องที่สมองแต่ง</h2>
+   <p>วางแต่ละความคิดลงช่องที่ใช่</p>
+   <div class="sort">${items.map(([t],k)=>`<div class="scard" id="sc${k}"><p>${esc(t)}</p><div class="bins">${Object.keys(lab).map(b=>`<button class="bin" data-k="${k}" data-b="${b}" aria-pressed="false">${lab[b]}</button>`).join('')}</div><div class="verdict"></div></div>`).join('')}</div>
+   <button class="go" id="chk" disabled>ตรวจคำตอบ</button><div id="sres"></div>${doneBtn}`);
+  w.querySelector('.sort').addEventListener('click',e=>{
+    const b=e.target.closest('.bin');if(!b)return;
+    const k=b.dataset.k;pick[k]=b.dataset.b;
+    b.parentNode.querySelectorAll('.bin').forEach(x=>x.setAttribute('aria-pressed',x===b));
+    const sc=$('#sc'+k);sc.classList.remove('ok','no');sc.querySelector('.verdict').textContent='';
+    $('#chk').disabled=Object.keys(pick).length<items.length;
+    setLoop(.9-Object.keys(pick).length*.08);
+  });
+  $('#chk').addEventListener('click',()=>{
+    let ok=0;
+    items.forEach(([t,a],k)=>{const sc=$('#sc'+k),good=pick[k]===a;if(good)ok++;sc.classList.toggle('ok',good);sc.classList.toggle('no',!good);
+      sc.querySelector('.verdict').textContent=good?'ใช่':'ช่องนี้คือ '+lab[a]+(a==='a'?' เพราะเป็นการเดาใจที่ตรวจสอบไม่ได้':a==='u'?' เพราะยังไม่มีข้อมูล':' เพราะเห็นได้จริง')});
+    $('#sres').innerHTML=`<p><b>ถูก ${ok} จาก ${items.length}</b> ${ok===items.length?'คุณแยกได้ครบแล้ว':'ลองแก้ช่องสีส้มแล้วตรวจอีกครั้งได้'}</p>
+     <p>มีข้อเท็จจริงแค่ 2 ข้อ ที่เหลือคือสิ่งที่สมองเติมเอง เมื่อแยกได้ ให้ถามต่อว่าเราจะทำอะไรกับข้อเท็จจริงสองข้อนี้</p>
+     <div class="shift"><s>${esc(run.r.shift[0])}</s><b>${esc(run.r.shift[1])}</b></div>`;
+    run.extra.g=`แยก Fact / Assumption ถูก ${ok} จาก ${items.length}`;
+    setLoop(ok===items.length?.25:.55);revealDone();
+  });
+}
+
+function ghost(){
+  const crit=['เวลากับครอบครัว','ได้เรียนรู้','รายได้มั่นคง','ทีมที่ดี','ความยืดหยุ่น','ได้ทำสิ่งที่ถนัด'];
+  const st={c:[],d:null,a:null};
+  const w=show(`<p class="kick"><span class="dot"></span>มินิเกม · เงาทางที่ไม่ได้เลือก</p><h2>ทำให้เงาจางลง โดยไม่ต้องลบมันทิ้ง</h2>
+   <div class="box ghostfig"><svg viewBox="0 0 400 150" aria-hidden="true"><path d="M30 140 C 120 110 150 80 200 75" stroke="#1C1F24" stroke-width="5" fill="none"/>
+    <path d="M200 75 C 260 70 300 40 370 20" stroke="#1C1F24" stroke-width="5" fill="none"/><path id="gp" d="M200 75 C 250 100 300 110 370 128" stroke="#E8643A" stroke-width="5" stroke-dasharray="10 9" fill="none"/>
+    <text x="372" y="16" text-anchor="end" font-family="Mali" font-size="14" fill="#1C1F24">ชีวิตจริงของคุณ</text><text id="gt" x="372" y="146" text-anchor="end" font-family="Mali" font-size="14" fill="#E8643A">ทางที่ไม่ได้เลือก</text><circle cx="200" cy="75" r="7" fill="#1C1F24"/></svg></div>
+   <div class="step" id="s1"><p><b>1 · ตั้งเกณฑ์</b> ตอนนี้อะไรสำคัญกับคุณที่สุด เลือก 2 ข้อ</p><div class="chips">${crit.map(c=>`<button class="pick" data-g="c" data-v="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div></div>
+   <div class="step lock" id="s2"><p><b>2 · ตั้งวันทบทวน</b> จะกลับมาดูเรื่องงานอีกครั้งเมื่อไหร่ (ระหว่างนี้ไม่ต้องเปิดคดีใหม่)</p><div class="chips">${['อีก 1 เดือน','อีก 3 เดือน','อีก 6 เดือน'].map(c=>`<button class="pick" data-g="d" data-v="${c}" aria-pressed="false">${c}</button>`).join('')}</div></div>
+   <div class="step lock" id="s3"><p><b>3 · เลือก Next Action</b> หนึ่งอย่างที่ทำได้จริงในสัปดาห์นี้</p><div class="chips">${['คุยกับหัวหน้าเรื่องงานที่อยากทำ','ลงเรียนทักษะที่ขาด 1 คอร์ส','จดสิ่งที่ชีวิตตอนนี้ให้ ที่อีกทางให้ไม่ได้'].map(c=>`<button class="pick" data-g="a" data-v="${c}" aria-pressed="false">${c}</button>`).join('')}</div></div>
+   <div id="gres"></div>${doneBtn}`);
+  const upd=()=>{
+    const k=(st.c.length>=2?1:0)+(st.d?1:0)+(st.a?1:0);
+    $('#gp').setAttribute('stroke-opacity',(1-k*.28).toFixed(2));$('#gt').setAttribute('opacity',(1-k*.28).toFixed(2));
+    $('#s2').classList.toggle('lock',st.c.length<2);$('#s3').classList.toggle('lock',!st.d||st.c.length<2);
+    setLoop(.85-k*.2);
+    if(k===3&&!$('#gres').innerHTML){run.extra.crit=st.c.slice();run.extra.g=`เกณฑ์: ${st.c.join(', ')} · ทบทวน${st.d}`;$('#gres').innerHTML=`<p class="lead hand">เงายังอยู่ แต่ไม่ได้ถือพวงมาลัยแล้ว</p><p>คุณมีเกณฑ์ (${st.c.map(esc).join(', ')}) มีวันทบทวน (${esc(st.d)}) และมีสิ่งที่ทำได้จริง ทางที่ไม่ได้เลือกจึงกลายเป็นข้อมูล ไม่ใช่คำตัดสิน</p>`;revealDone()}
+  };
+  w.addEventListener('click',e=>{
+    const b=e.target.closest('.pick');if(!b)return;const g=b.dataset.g,v=b.dataset.v;
+    if(g==='c'){const i=st.c.indexOf(v);if(i>=0)st.c.splice(i,1);else{if(st.c.length>=2)st.c.shift();st.c.push(v)}
+      b.parentNode.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',st.c.includes(x.dataset.v)))}
+    else{st[g]=v;b.parentNode.querySelectorAll('.pick').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+    upd();
+  });
+}
+
+function desk(){
+  const src=['แจ้งเตือนกลุ่มงาน','คลิปเล่นต่ออัตโนมัติ','ข่าวด่วน','แท็บที่เปิดค้าง 14 แท็บ','จอสว่างจ้า'];
+  const on=src.map(()=>true);let load=5,calm=0,won=false;
+  const w=show(`<p class="kick"><span class="dot"></span>มินิเกม · โต๊ะความจำ</p><h2>เคลียร์โต๊ะให้สมองได้พัก</h2>
+   <p>ของใหม่วางลงโต๊ะตลอดเวลา ส่วนสมองเก็บของเก่าออกได้ทีละนิด ปิดแหล่ง input ทีละอัน จนโต๊ะเหลือของไม่เกิน 1 ชิ้นนานพอ</p>
+   <div class="desk" id="dk">${'<i></i>'.repeat(6)}</div><p class="deskmsg" id="dm"></p>
+   <div class="toggles">${src.map((s,k)=>`<button class="tog" data-k="${k}" aria-pressed="true"><span>${esc(s)}</span><i>เปิดอยู่</i></button>`).join('')}</div>
+   <p class="small">นี่คือการจำลองเพื่ออธิบาย ตัวเลขในเกมไม่ใช่ค่าที่วัดจากสมองจริง</p><div id="dres"></div>${doneBtn}`);
+  w.querySelector('.toggles').addEventListener('click',e=>{const b=e.target.closest('.tog');if(!b)return;const k=+b.dataset.k;on[k]=!on[k];b.setAttribute('aria-pressed',on[k]);b.querySelector('i').textContent=on[k]?'เปิดอยู่':'ปิดแล้ว'});
+  every(()=>{
+    const n=on.filter(Boolean).length;
+    load=Math.max(0,Math.min(6,load+(n*.4-(n<=1?1.4:.9))*.2+(Math.random()-.5)*.04));
+    const f=Math.ceil(load-.05);
+    $('#dk').querySelectorAll('i').forEach((el,k)=>el.classList.toggle('on',k<f));
+    setLoop(load/6,f);
+    $('#dm').textContent=f>=6?'โต๊ะเต็ม ของเก่ายังเคลียร์ไม่ทัน ของใหม่ก็เข้ามาอีก':f>=3?'ยังรับเข้ามากกว่าที่เคลียร์ออกได้':f>1?'เริ่มโล่งแล้ว':'โต๊ะโล่ง สมองเริ่มได้พัก';
+    if(f<=1&&!won){calm+=.2;if(calm>=2.4){won=true;run.extra.g=`ปิด input ${on.filter(x=>!x).length} จาก ${src.length} แหล่ง โต๊ะจึงโล่ง`;$('#dres').innerHTML=`<p class="lead hand">โต๊ะโล่งแล้ว</p><p>สังเกตว่าคุณไม่ได้ “คิดให้น้อยลง” แต่ลดสิ่งที่ไหลเข้ามา สมองก็เคลียร์ของเก่าได้ทัน</p>`;revealDone()}}else if(f>1)calm=0;
+  },200);
+}
+
+function doors(){
+  const items=shuf([['ร้านข้าวกลางวันของทีม','lo'],['ซื้อรองเท้าที่คืนได้ใน 30 วัน','lo'],['ลองคลาสโยคะครั้งแรก','lo'],['เซ็นสัญญาเช่าคอนโด 2 ปี','hi'],['ลาออกจากงานประจำ','hi'],['ย้ายโรงเรียนให้ลูก','hi']]);
+  const lab={lo:'เปลี่ยนได้',hi:'ผิดแล้วแพง'};const pick={};
+  const w=show(`<p class="kick"><span class="dot"></span>มินิเกม · สองประตู</p><h2>แต่ละเรื่องควรเข้าประตูไหน</h2>
+   <p>ประตูเปลี่ยนได้ คือเลือกแล้วแก้ได้ ต้นทุนต่ำ ส่วนประตูผิดแล้วแพง คือย้อนกลับยาก</p>
+   <div class="sort">${items.map(([t],k)=>`<div class="scard" id="sc${k}"><p>${esc(t)}</p><div class="bins">${Object.keys(lab).map(b=>`<button class="bin" data-k="${k}" data-b="${b}" aria-pressed="false">${lab[b]}</button>`).join('')}</div><div class="verdict"></div></div>`).join('')}</div>
+   <button class="go" id="chk" disabled>ตรวจคำตอบ</button><div id="dres"></div>${doneBtn}`);
+  w.querySelector('.sort').addEventListener('click',e=>{const b=e.target.closest('.bin');if(!b)return;const k=b.dataset.k;pick[k]=b.dataset.b;
+    b.parentNode.querySelectorAll('.bin').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sc'+k).classList.remove('ok','no');$('#sc'+k).querySelector('.verdict').textContent='';
+    $('#chk').disabled=Object.keys(pick).length<items.length;setLoop(.85-Object.keys(pick).length*.07)});
+  $('#chk').addEventListener('click',()=>{
+    let ok=0;items.forEach(([t,a],k)=>{const sc=$('#sc'+k),g=pick[k]===a;if(g)ok++;sc.classList.toggle('ok',g);sc.classList.toggle('no',!g);sc.querySelector('.verdict').textContent=g?'ใช่':'เรื่องนี้น่าจะอยู่ประตู '+lab[a]});
+    $('#dres').innerHTML=`<p><b>ถูก ${ok} จาก ${items.length}</b> ${ok===items.length?'':'บางเรื่องขึ้นกับสถานการณ์ของแต่ละคน ลองดูเหตุผลอีกที'}</p>
+     <div class="doors"><div class="door lo"><h3>ประตูเปลี่ยนได้</h3><ul><li>ตั้งเวลาคิดสั้นๆ เช่น 10 นาที</li><li>เลือกตัวเลือกที่ดีพอ ไม่ต้องดีที่สุด</li><li>ลองแล้วค่อยปรับจากผลจริง</li></ul></div>
+     <div class="door hi"><h3>ประตูผิดแล้วแพง</h3><ul><li>ตรวจความเสี่ยงและ worst-case</li><li>กำหนดเกณฑ์ความสำเร็จและทางสำรอง</li><li>ตรวจข้อมูลสำคัญ ปรึกษาผู้เชี่ยวชาญเมื่อจำเป็น</li><li>กำหนดวันตัดสินใจ ไม่ทบทวนไม่สิ้นสุด</li></ul></div></div>
+     <p class="small">สำหรับประตูผิดแล้วแพง ให้เอนไปทางหลักฐาน (bias toward evidence)</p>`;
+    run.extra.g=`จัดเรื่องเข้าประตูถูก ${ok} จาก ${items.length}`;
+    setLoop(.3);revealDone();
+  });
+}
+
+function count(){
+  const ans=[];
+  const opts=[['info','ได้ข้อมูลใหม่ หรือเจอทางเลือกใหม่'],['step','ได้ข้อสรุป หรือรู้ขั้นต่อไป'],['same','ยังวนเรื่องเดิม ไม่มีอะไรเปลี่ยน']];
+  const w=show(`<p class="kick"><span class="dot"></span>มินิเกม · นับรอบ</p><h2>คิดไปแล้ว 2–3 รอบ มีอะไรเปลี่ยนไหม</h2>
+   <label for="topic" class="small">เรื่องที่ค้างในหัว (จะพิมพ์หรือไม่พิมพ์ก็ได้ เกมนี้ไม่บันทึกข้อความ)</label>
+   <input class="txt" id="topic" maxlength="80" placeholder="เช่น เรื่องที่ยังไม่ได้คุยกับหัวหน้า" autocomplete="off">
+   <div id="rounds"></div><div id="cres"></div>${doneBtn}`);
+  const rounds=$('#rounds');
+  const ask=()=>{
+    const n=ans.length+1;
+    const d=document.createElement('div');d.className='step';
+    d.innerHTML=`<p><b>รอบที่ ${n}</b> ลองคิดเรื่องนี้อีกรอบสั้นๆ แล้วตอบตามจริงว่ารอบนี้ได้อะไร</p><div class="opts">${opts.map(([k,t])=>`<button class="opt" data-a="${k}"><span>${t}</span></button>`).join('')}</div>`;
+    rounds.appendChild(d);
+    d.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||d.dataset.done)return;d.dataset.done=1;ans.push(b.dataset.a);
+      d.querySelectorAll('.opt').forEach(x=>{x.disabled=x!==b});setLoop(.4+ans.filter(a=>a==='same').length*.2);
+      if(ans.length<3&&b.dataset.a!=='step')ask();else verdict()});
+  };
+  ask();
+  function verdict(){
+    const tp=$('#topic').value.trim();
+    const same=ans.filter(a=>a==='same').length;
+    const kind=ans.includes('step')?'step':ans.includes('info')&&same<2?'info':'same';
+    const txt={step:['PRODUCTIVE THINKING','ความคิดพาไปถึงขั้นต่อไปแล้ว ลงมือทำขั้นนั้น แล้วอนุญาตให้ตัวเองหยุดคิดเรื่องนี้ได้'],
+      info:['PRODUCTIVE THINKING','ความคิดกำลังสร้าง Information ใหม่ เก็บข้อมูลที่ได้ แล้วกำหนดว่าต้องรู้อะไรอีกก่อนตัดสินใจ'],
+      same:['UNPRODUCTIVE THINKING','คิดซ้ำแล้วไม่มีข้อมูลใหม่ ไม่มีเกณฑ์ และไม่มี Next Action นี่คือสัญญาณให้เปลี่ยนโหมด ไม่ใช่เพิ่มเวลาคิด']}[kind];
+    const c=$('#cres');
+    c.innerHTML=`<div class="shift"><b>${txt[0]}</b><span>${txt[1]}</span></div><p id="tpl" class="small"></p>
+     <p><b>Reset protocol 5 ขั้น</b> ใช้ได้ทุกครั้งที่รู้ตัวว่ากำลังวน แตะทีละขั้น</p>
+     <ol class="reset">${[['NOTICE','สังเกตให้ทัน','ตอนนี้ฉันกำลังคิดวนเรื่องอะไร โดยยังไม่ต้องตัดสินว่าตัวเองคิดมากหรืออ่อนแอ'],
+       ['NAME','เรียกชื่อความรู้สึก','ระบุความรู้สึกก่อนแก้ปัญหา<div class="chips" id="emo">'+['กังวล','กลัว','ผิดหวัง','โกรธ','เหนื่อย'].map(x=>`<button class="pick" aria-pressed="false">${x}</button>`).join('')+'</div>'],
+       ['SEPARATE','แยกข้อเท็จจริง','แยก Fact, Assumption และสิ่งที่ยังไม่รู้ ออกจากกัน'],
+       ['DECIDE','กำหนดทางเลือก','ตั้งเกณฑ์ที่ยอมรับได้ กำหนดเดดไลน์ และเลือก Next Action'],
+       ['DISENGAGE','ออกจากวงจร','เมื่อไม่มีอะไรใหม่ให้คิด กลับไปทำอย่างอื่น ลดสิ่งเร้า และพักโดยไม่ต้องรู้สึกผิด']].map(([k,t,d],i)=>`<li class="${i?'lock':''}" data-i="${i}"><b>${k} · ${t}</b><p class="small" style="margin:4px 0 8px">${d}</p><button class="go ghost" data-r="${i}" ${i?'disabled':''}>ทำขั้นนี้แล้ว</button></li>`).join('')}</ol>`;
+    if(tp)$('#tpl').textContent='เรื่องของคุณ: '+tp;
+    run.extra.g=`${txt[0]} หลังคิด ${ans.length} รอบ`;
+    setLoop(kind==='same'?.8:.4);
+    c.querySelector('#emo').addEventListener('click',e=>{const b=e.target.closest('.pick');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+    c.querySelector('.reset').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;const li=b.closest('li');li.classList.add('did');b.disabled=true;b.textContent='ทำแล้ว';
+      const nx=c.querySelector(`.reset li[data-i="${i+1}"]`);if(nx){nx.classList.remove('lock');nx.querySelector('[data-r]').disabled=false}
+      setLoop(.8-(i+1)*.13);if(i===4)revealDone()});
+  }
+}
+
+/* ---------- NOTEBOOK ---------- */
+const book=$('#book'),bookPg=$('#bookPg');
+function updBook(){$('#bookN').textContent=doneN()+'/6'}
+function openBook(){
+  const n=doneN();
+  const cnt={press:0,probe:0,flee:0,notice:0};let hot=null,hv=-1;
+  R.forEach(r=>{const d=S.done[r.id];if(!d)return;cnt[d.s]++;if(d.v>hv){hv=d.v;hot=r}});
+  const max=Math.max(...Object.values(cnt));
+  const top=Object.keys(cnt).filter(k=>cnt[k]===max&&max>0);
+  const lamps=[[360,210],[455,165],[560,200],[580,285],[490,325],[400,300]];
+  let map=`<svg viewBox="200 90 520 300" aria-label="แผนที่บทเรียน"><path d="${blob(470,245,215,125,1.3)}" fill="#1B2129"/>`;
+  R.forEach((r,i)=>{const d=!!S.done[r.id],[x,y]=lamps[i];map+=`<circle cx="${x}" cy="${y}" r="${d?30:18}" fill="${d?'#F4C86A':'#2a323d'}" opacity="${d?.25:1}"/><circle cx="${x}" cy="${y}" r="11" fill="${d?'#F4C86A':'#3a424d'}"/><text x="${x}" y="${y+38}" text-anchor="middle" font-size="17" font-family="IBM Plex Sans Thai,sans-serif" fill="${d?'#F1EADB':'#5E636B'}">${d?esc(r.key):'?'}</text>`});
+  map+='</svg>';
+  bookPg.innerHTML=`<div class="top"><p class="kick" style="margin:0">สมุดบันทึก · ${n}/6</p><button class="x" id="bx" aria-label="ปิดสมุด">×</button></div>
+   <h2>${n===6?'แผนที่ความคิดของคุณ':'สมุดบันทึกตอนตีสอง'}</h2>
+   <div class="bmap">${map}</div>
+   <p class="small">ภาพเปรียบเทียบ ไม่ใช่ตำแหน่งจริงในสมอง ไฟแต่ละดวงคือบทเรียนหนึ่งเรื่อง</p>
+   ${n?`<h3 style="font:700 20px var(--display);margin:16px 0 4px">แนวโน้มการรับมือ จาก ${n} คืนที่เล่น</h3><p class="small">นับจากทางแยกแรกของแต่ละคืน เปลี่ยนได้ทุกครั้งที่เล่นซ้ำ ไม่ใช่ป้ายถาวร</p>
+    <div class="bars">${Object.keys(STY).map(k=>`<div><b>${STY[k].n}</b><span><i style="width:${n?cnt[k]/n*100:0}%"></i></span><b>${cnt[k]}</b></div>`).join('')}</div>
+    ${top.map(k=>`<p><b>${STY[k].n}</b> · ${STY[k].d}</p>`).join('')}
+    ${hot?`<p class="small">ห้องที่ลูปของคุณหมุนแรงที่สุด: ${esc(hot.name)} (${esc(hot.loop)})</p>`:''}
+    <p class="small">ผลนี้มาจากทางที่คุณเลือกในเกม ใช้สะท้อนตัวเอง ไม่ใช่แบบทดสอบบุคลิกภาพหรือการวินิจฉัย</p>`:'<p>ยังไม่มีบทเรียน เลือกหน้าต่างที่มีไฟในเมืองเพื่อเริ่มคืนแรก</p>'}
+   <div class="lessons">${R.map(r=>{const d=S.done[r.id];return d?`<div class="lesson"><b>${esc(r.key)}</b> · ${esc(r.keyTh)}${S.used[r.id]===1?' <span class="usedmark">ใช้จริงแล้ว</span>':''}<div class="shift" style="margin:8px 0 0"><s>${esc(r.shift[0])}</s><b>${esc(r.shift[1])}</b></div><p class="small" style="margin:8px 0 0">ลองใช้ครั้งหน้า: ${esc(r.use)}</p></div>`:`<div class="lesson empty">ยังไม่ได้เก็บ · ${unlocked(R.indexOf(r))?esc(r.name):'ห้องที่ยังล็อก'}</div>`}).join('')}</div>
+   ${n===6?`<div class="card"><p class="kick">คำถามที่พกกลับบ้าน</p><p class="lead hand">“ความคิดรอบต่อไป จะทำให้ฉันรู้อะไรเพิ่มขึ้น หรือแค่ทำให้ฉันรู้สึกแย่ลง?”</p><p class="small">STOP · SEPARATE · DECIDE · RELEASE · MATCH · THE QUESTION</p></div>`:''}
+   <div class="row">${n?'<button class="go" id="cp">คัดลอกสรุป</button>':''}<button class="go ghost" id="rs">เริ่มใหม่ทั้งหมด</button></div><p class="small" id="bmsg2"></p><p class="small">ออกแบบโดย Rabbit4eye</p>`;
+  book.hidden=false;$('#bx').focus();
+  $('#bx').onclick=closeBook;
+  const cp=$('#cp');if(cp)cp.onclick=async()=>{
+    const t='ตีสอง · The Loop Room\nสไตล์รับมือ: '+top.map(k=>STY[k].n).join(', ')+'\n'+R.filter(r=>S.done[r.id]).map(r=>r.key+' — '+r.keyTh+' | ลองใช้: '+r.use).join('\n');
+    try{await navigator.clipboard.writeText(t);$('#bmsg2').textContent='คัดลอกแล้ว'}catch(e){$('#bmsg2').textContent='คัดลอกอัตโนมัติไม่ได้ในหน้านี้ ลองแคปหน้าจอแทน'}};
+  let armed=false;$('#rs').onclick=()=>{if(!armed){armed=true;$('#rs').textContent='แตะอีกครั้งเพื่อลบความคืบหน้า';return}
+    S={done:{},tried:{},used:{},last:null};save();closeBook();home()};
+}
+function closeBook(){book.hidden=true}
+book.addEventListener('click',e=>{if(e.target===book)closeBook()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!book.hidden)closeBook()});
+$('#bookBtn').addEventListener('click',openBook);
+homeBtn.addEventListener('click',()=>home());
+
+/* ---------- actions ---------- */
+panel.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='start')startRun(+b.dataset.i);
+  else if(a==='scene')scene();
+  else if(a==='c1')pickC1(b.dataset.s);
+  else if(a==='game')game();
+  else if(a==='c2go')toChoice2();
+  else if(a==='c2')pickC2(+b.dataset.k);
+  else if(a==='card')card();
+  else if(a==='home')home(true);
+  else if(a==='book')openBook();
+  else if(a==='used'){const L=S.last;S.used[L]=+b.dataset.v;save();const box=b.closest('.checkin');box.innerHTML=b.dataset.v==='1'?'<p class="kick">บันทึกแล้ว</p><p>บทเรียนนี้ได้ใช้จริงแล้ว สมุดจะติดเครื่องหมายไว้ให้</p>':'<p class="kick">ไม่เป็นไร</p><p>ลองครั้งเดียวก็พอ ครั้งหน้าที่เจอสถานการณ์นี้ ข้อความในสมุดรออยู่</p>'}
+});
+
+buildCity();
+home();
+}
+</script>
+</body>
+</html>
